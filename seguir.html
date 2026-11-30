@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rastreo en Vivo | Mandaditos Manzanilla</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #064e3b; color: #fff; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.05rem; }
+    .badge { background: #16a34a; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    #mapa { flex: 1; width: 100%; }
+    .barra-info { background: #fff; padding: 0.95rem 1rem; border-top: 1px solid #cbd5e1; box-shadow: 0 -4px 12px rgba(0,0,0,0.06); }
+    .barra-info p { font-size: 0.9rem; color: #334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📍 Rastreo de Pedido <span id="titulo-folio"></span></h1>
+    <span id="badge-estatus" class="badge">Consultando...</span>
+  </header>
+
+  <div id="mapa"></div>
+
+  <div class="barra-info">
+    <p id="texto-detalle">Conectando con la ubicación en vivo de tu repartidor...</p>
+  </div>
+
+  <script src="https://unpkg.com"></script>
+  <script>
+    const API_BASE = "https://onrender.com";
+    const CENTRO_LAT = 20.0018;
+    const CENTRO_LON = -103.1368;
+
+    const params = new URLSearchParams(window.location.search);
+    const folio = (params.get("folio") || "").trim().toUpperCase();
+    document.getElementById("titulo-folio").textContent = folio ? `(${folio})` : "";
+
+    const mapa = L.map("mapa").setView([CENTRO_LAT, CENTRO_LON], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(mapa);
+
+    const iconoMoto = L.divIcon({ html: '<div style="font-size:28px;">🛵</div>', className: "", iconSize:, iconAnchor: [16, 16] });
+    const iconoCasa = L.divIcon({ html: '<div style="font-size:28px;">🏡</div>', className: "", iconSize:, iconAnchor: [16, 16] });
+
+    let marcadorMoto = null;
+    let marcadorCasa = null;
+    let primerCentrado = true;
+
+    async function actualizarRastreo() {
+      if (!folio) {
+        document.getElementById("badge-estatus").textContent = "Sin folio";
+        document.getElementById("texto-detalle").textContent = "Agrega ?folio=PED-111 en el enlace para rastrear tu orden.";
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_BASE}${encodeURIComponent(folio)}`);
+        if (!resp.ok) {
+          document.getElementById("badge-estatus").textContent = "No activo";
+          document.getElementById("texto-detalle").textContent = `El folio ${folio} aún no tiene rastreo activo o ya fue entregado.`;
+          return;
+        }
+
+        const data = await resp.json();
+        document.getElementById("badge-estatus").textContent = data.estatus || "En curso";
+
+        const puntos = [];
+        if (data.destino_lat && data.destino_lon) {
+          const posCasa = [parseFloat(data.destino_lat), parseFloat(data.destino_lon)];
+          puntos.push(posCasa);
+          if (!marcadorCasa) {
+            marcadorCasa = L.marker(posCasa, { icon: iconoCasa }).addTo(mapa).bindPopup("Punto de entrega");
+          } else {
+            marcadorCasa.setLatLng(posCasa);
+          }
+        }
+
+        if (data.repartidor_lat && data.repartidor_lon) {
+          const posMoto = [parseFloat(data.repartidor_lat), parseFloat(data.repartidor_lon)];
+          puntos.push(posMoto);
+          if (!marcadorMoto) {
+            marcadorMoto = L.marker(posMoto, { icon: iconoMoto }).addTo(mapa).bindPopup("Tu repartidor en camino");
+          } else {
+            marcadorMoto.setLatLng(posMoto);
+          }
+          document.getElementById("texto-detalle").innerHTML =
+            `<strong>🛵 Repartidor en movimiento</strong> • Origen: ${data.origen || "Comercio local"} • Última actualización: ${new Date().toLocaleTimeString()}`;
+        } else {
+          document.getElementById("texto-detalle").innerHTML =
+            `<strong>⏳ Esperando señal GPS del repartidor</strong> • Estatus: ${data.estatus}`;
+        }
+
+        if (primerCentrado && puntos.length > 0) {
+          primerCentrado = false;
+          if (puntos.length === 2) {
+            mapa.fitBounds(L.latLngBounds(puntos), { padding: [50, 50] });
+          } else {
+            mapa.setView(puntos[0], 16);
+          }
+        }
+      } catch (err) {
+        document.getElementById("texto-detalle").textContent = "Reconectando señal con el servidor...";
+      }
+    }
+
+    actualizarRastreo();
+    setInterval(actualizarRastreo, 6000);
+  </script>
+</body>
+</html>
