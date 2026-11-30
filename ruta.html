@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruta en Vivo | Repartidor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 1.2rem; }
+    .panel { max-width: 440px; width: 100%; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 1.4rem; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    h1 { font-size: 1.3rem; margin-bottom: 0.4rem; color: #4ade80; }
+    p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 0.25rem; }
+    input { width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 0.85rem; text-transform: uppercase; }
+    button { width: 100%; padding: 0.85rem; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-bottom: 0.6rem; }
+    .btn-iniciar { background: #22c55e; color: #052e16; }
+    .btn-detener { background: #ef4444; color: #fff; display: none; }
+    .estado { background: #0f172a; border-radius: 10px; padding: 0.85rem; font-size: 0.88rem; color: #38bdf8; border: 1px solid #1e3a8a; margin-top: 0.5rem; }
+    .pulso { display: inline-block; width: 10px; height: 10px; background: #22c55e; border-radius: 50%; margin-right: 6px; animation: parpadeo 1.2s infinite; }
+    @keyframes parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>🛵 Transmisor de Ruta en Vivo</h1>
+    <p>Mantén esta pantalla abierta mientras vas en camino para que el cliente vea tu llegada en el mapa.</p>
+
+    <label for="folio">Folio del Pedido (ej. PED-111)</label>
+    <input id="folio" type="text" placeholder="PED-111" />
+
+    <label for="rep">Tu ID de Repartidor (ej. REP01)</label>
+    <input id="rep" type="text" placeholder="REP01" />
+
+    <button id="btn-start" class="btn-iniciar" onclick="iniciarGPS()">📡 Iniciar Compartir Ubicación</button>
+    <button id="btn-stop" class="btn-detener" onclick="detenerGPS()">⏹️ Detener Transmisión</button>
+
+    <div id="log" class="estado">Listo para transmitir. Presiona el botón verde.</div>
+  </div>
+
+  <script>
+    const API_URL = "https://onrender.com";
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("folio")) document.getElementById("folio").value = params.get("folio").toUpperCase();
+    if (params.get("rep")) document.getElementById("rep").value = params.get("rep").toUpperCase();
+
+    let watchId = null;
+    let ultimoEnvio = 0;
+
+    function iniciarGPS() {
+      const folio = document.getElementById("folio").value.trim().toUpperCase();
+      const rep = document.getElementById("rep").value.trim().toUpperCase();
+      if (!folio || !rep) { alert("Escribe el folio y tu ID de repartidor."); return; }
+      if (!navigator.geolocation) { alert("Tu navegador no soporta GPS."); return; }
+
+      document.getElementById("btn-start").style.display = "none";
+      document.getElementById("btn-stop").style.display = "block";
+      document.getElementById("log").innerHTML = '<span class="pulso"></span>Obteniendo señal GPS...';
+
+      watchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+          const ahora = Date.now();
+          if (ahora - ultimoEnvio < 7000) return;
+          ultimoEnvio = ahora;
+
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          try {
+            const resp = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ folio, repartidor_id: rep, lat, lon })
+            });
+            const data = await resp.json();
+            const hora = new Date().toLocaleTimeString();
+            if (resp.ok) {
+              document.getElementById("log").innerHTML =
+                `<span class="pulso"></span><strong>Transmitiendo (${hora})</strong><br>Folio: ${folio} • GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+            } else {
+              document.getElementById("log").innerHTML = `⚠️ Aviso: ${data.detail || "No se pudo actualizar"}`;
+            }
+          } catch (err) {
+            document.getElementById("log").innerHTML = "⚠️ Reconectando con el servidor...";
+          }
+        },
+        (err) => {
+          document.getElementById("log").innerHTML = `❌ Activa el GPS de tu celular y permite el acceso (${err.message}).`;
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function detenerGPS() {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      document.getElementById("btn-start").style.display = "block";
+      document.getElementById("btn-stop").style.display = "none";
+      document.getElementById("log").textContent = "Transmisión detenida.";
+    }
+  </script>
+</body>
+</html>
