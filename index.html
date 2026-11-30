@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandaditos Manzanilla | Comida, Bebidas, Envíos y Mototaxi</title>
+  <style>
+    :root { --verde: #16a34a; --verde-oscuro: #15803d; --fondo: #f8fafc; --texto: #0f172a; --gris: #475569; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--fondo); color: var(--texto); line-height: 1.5; }
+    header { background: linear-gradient(135deg, #064e3b, #16a34a); color: #fff; padding: 2.2rem 1.2rem; text-align: center; }
+    header h1 { font-size: 1.75rem; margin-bottom: 0.4rem; }
+    header p { opacity: 0.92; font-size: 0.98rem; max-width: 520px; margin: 0 auto 1.2rem; }
+    .btn-wa { display: inline-block; background: #22c55e; color: #fff; font-weight: 700; text-decoration: none; padding: 0.9rem 1.6rem; border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,0.2); transition: transform 0.15s; }
+    .btn-wa:active { transform: scale(0.97); }
+    main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h2 { font-size: 1.2rem; margin: 1.4rem 0 0.8rem; color: #064e3b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    .card { background: #fff; border-radius: 14px; padding: 1.1rem; box-shadow: 0 2px 8px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+    .card p { font-size: 0.9rem; color: var(--gris); margin-bottom: 0.8rem; }
+    .btn-mini { display: inline-block; background: #ecfdf5; color: var(--verde-oscuro); font-weight: 600; font-size: 0.88rem; padding: 0.45rem 0.9rem; border-radius: 8px; text-decoration: none; border: 1px solid #bbf7d0; }
+    .tarifas { background: #fff; border-radius: 14px; padding: 1.1rem; border-left: 5px solid var(--verde); box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    .tarifas li { margin-left: 1.2rem; margin-bottom: 0.4rem; font-size: 0.92rem; }
+    .rastreo-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 1.1rem; margin-top: 1.2rem; }
+    .rastreo-form { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .rastreo-form input { flex: 1; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid #93c5fd; font-size: 0.95rem; text-transform: uppercase; }
+    .rastreo-form button { background: #2563eb; color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    footer { text-align: center; font-size: 0.82rem; color: var(--gris); padding: 1.5rem 1rem; border-top: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛵 Mandaditos Manzanilla</h1>
+    <p>Comida de tus lugares favoritos, bebidas, envíos locales y mototaxi a tu puerta en La Manzanilla de la Paz. Pago en efectivo al recibir.</p>
+    <a id="cta-principal" class="btn-wa" href="#">💬 Pedir ahora por WhatsApp</a>
+  </header>
+
+  <main>
+    <h2>¿Qué se te ofrece hoy?</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>🌮 1. Restaurantes y Fondas</h3>
+        <p>Tacos, birria, lonches, pollos y comida corrida con precios exactos de mostrador.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Ver locales abiertos →</a>
+      </div>
+      <div class="card">
+        <h3>🍻 2. Bebidas y Botanas</h3>
+        <p>Combos de refrescos, hielo, botanas y depósitos directo hasta tu casa o cabaña.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir bebidas →</a>
+      </div>
+      <div class="card">
+        <h3>📦 3. Envíos Locales (Mandaditos)</h3>
+        <p>Recogemos encargos, paquetes o compras en el pueblo y te los llevamos al instante.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Solicitar envío →</a>
+      </div>
+      <div class="card">
+        <h3>🚕 4. Pedir Mototaxi (Pasaje)</h3>
+        <p>Solicita un mototaxi a tu ubicación actual sin llamadas y acuerda tu traslado directo.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir mototaxi →</a>
+      </div>
+    </div>
+
+    <h2>Tarifas Transparentes (Zona La Manzanilla)</h2>
+    <div class="tarifas">
+      <ul>
+        <li><strong>Envío Urbano en Mototaxi (hasta 2 km):</strong> $30 MXN tarifa única (+$8 MXN por km extra).</li>
+        <li><strong>Cabañas, Cerro o Carga Pesada (hasta 3 km):</strong> $80 MXN en vehículo especial (+$15 MXN por km extra).</li>
+        <li><strong>Promoción Envío Gratis:</strong> Busca la insignia 🎁 en comercios participantes al superar su compra mínima.</li>
+      </ul>
+    </div>
+
+    <div class="rastreo-box">
+      <h3>📍 ¿Ya tienes un pedido en camino?</h3>
+      <p style="font-size:0.9rem;color:#1e3a8a;">Escribe tu folio (ej. <strong>PED-111</strong>) para ver el mapa en vivo de tu repartidor:</p>
+      <form class="rastreo-form" onsubmit="irRastreo(event)">
+        <input id="folio-input" type="text" placeholder="PED-111" required />
+        <button type="submit">Rastrear</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    Mandaditos Manzanilla • Una plaza de <strong>Mandaditos Sierra del Tigre</strong><br />
+    Cobertura hasta 12 km alrededor de La Manzanilla de la Paz, Jalisco.
+  </footer>
+
+  <script>
+    const TELEFONO_BOT = "15551493645"; // Cambiar al número de México (ej. 521351XXXXXXX) al activar chip oficial
+    document.getElementById("cta-principal").href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent("Hola")}`;
+    document.querySelectorAll(".wa-link").forEach(el => {
+      el.href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
+    });
+    function irRastreo(e) {
+      e.preventDefault();
+      const folio = document.getElementById("folio-input").value.trim().toUpperCase();
+      if (folio) window.location.href = `seguir.html?folio=${encodeURIComponent(folio)}`;
+    }
+  </script>
+</body>
+</html>
