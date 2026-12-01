@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <link rel="icon" href="logo.png" />
-  <title>Mandaditos Manzanilla | Lo mejor del pueblo hasta tu puerta</title>
+  <title>Mandaditos Manzanilla | Radar local y pedidos por WhatsApp</title>
   <style>
     :root {
       --naranja: #ea580c;
@@ -17,102 +17,41 @@
       --gris: #57534e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--crema); color: var(--texto); line-height: 1.5; }
+    body { background: var(--crema); color: var(--texto); line-height: 1.55; }
     header { background: linear-gradient(135deg, var(--carbon) 0%, var(--naranja-oscuro) 55%, var(--naranja) 100%); color: #fff; padding: 2.3rem 1.2rem; text-align: center; }
-    .tag-local { display: inline-block; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.7rem; letter-spacing: 0.3px; }
-    header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
     .logo-icono { width: 88px; height: 88px; border-radius: 50%; object-fit: contain; padding: 6px; border: 3px solid #fffbeb; box-shadow: 0 6px 16px rgba(0,0,0,0.3); margin: 0 auto 0.75rem; display: block; background: #fffbeb; }
-    header p { opacity: 0.95; font-size: 0.98rem; max-width: 540px; margin: 0 auto 1.3rem; }
+    .tag-local { display: inline-block; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.7rem; letter-spacing: 0.3px; }
+    header h1 { font-size: 1.8rem; margin-bottom: 0.45rem; }
+    header p { opacity: 0.95; font-size: 0.97rem; max-width: 560px; margin: 0 auto 1.25rem; }
     .btn-wa { display: inline-block; background: var(--wa-verde); color: #fff; font-weight: 700; text-decoration: none; padding: 0.95rem 1.7rem; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,0.28); transition: transform 0.15s; font-size: 1rem; }
     .btn-wa:active { transform: scale(0.97); }
-    .sub-cta { display: block; font-size: 0.8rem; opacity: 0.88; margin-top: 0.55rem; }
-    main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    h2 { font-size: 1.22rem; margin: 1.4rem 0 0.8rem; color: var(--naranja-oscuro); }
+    .sub-cta { display: block; font-size: 0.8rem; opacity: 0.9; margin-top: 0.55rem; }
+    main { max-width: 740px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h2 { font-size: 1.24rem; margin: 1.7rem 0 0.45rem; color: var(--naranja-oscuro); }
+    .subtitulo-sec { font-size: 0.92rem; color: var(--gris); margin-bottom: 0.9rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.95rem; }
     .card { background: #fff; border-radius: 14px; padding: 1.15rem; box-shadow: 0 3px 10px rgba(28,25,23,0.06); border: 1px solid #fed7aa; }
-    .card h3 { font-size: 1.06rem; margin-bottom: 0.35rem; color: var(--carbon); }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.35rem; color: var(--carbon); }
     .card p { font-size: 0.9rem; color: var(--gris); margin-bottom: 0.85rem; }
     .btn-mini { display: inline-block; background: #f0fdf4; color: #15803d; font-weight: 700; font-size: 0.88rem; padding: 0.45rem 0.95rem; border-radius: 8px; text-decoration: none; border: 1px solid #86efac; }
-    .tarifas { background: #fff; border-radius: 14px; padding: 1.15rem; border-left: 5px solid var(--naranja); box-shadow: 0 3px 10px rgba(28,25,23,0.06); }
-    .tarifas li { margin-left: 1.2rem; margin-bottom: 0.45rem; font-size: 0.92rem; }
-    .rastreo-box { background: #fff7ed; border: 1px solid #fdba74; border-radius: 14px; padding: 1.15rem; margin-top: 1.3rem; }
+    .pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.75rem; margin-top: 0.6rem; }
+    .paso { background: #fff; border-radius: 12px; padding: 0.95rem; border: 1px solid #fed7aa; }
+    .paso-num { display: inline-block; background: var(--naranja); color: #fff; font-weight: 700; font-size: 0.78rem; padding: 0.15rem 0.55rem; border-radius: 999px; margin-bottom: 0.4rem; }
+    .paso h4 { font-size: 0.95rem; margin-bottom: 0.25rem; color: var(--carbon); }
+    .paso p { font-size: 0.84rem; color: var(--gris); }
+    .nota-habito { background: #fff7ed; border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.88rem; color: #7c2d12; margin-top: 0.75rem; border: 1px dashed #fdba74; }
+    .caja-blanca { background: #fff; border-radius: 14px; padding: 1.15rem; border-left: 5px solid var(--naranja); box-shadow: 0 3px 10px rgba(28,25,23,0.06); margin-top: 0.5rem; }
+    .caja-blanca li { margin-left: 1.2rem; margin-bottom: 0.45rem; font-size: 0.92rem; }
+    .caja-comercio { background: #1c1917; color: #fffbeb; border-radius: 14px; padding: 1.3rem; margin-top: 1.6rem; }
+    .caja-comercio h3 { color: #fb923c; font-size: 1.12rem; margin-bottom: 0.45rem; }
+    .caja-comercio p { font-size: 0.9rem; opacity: 0.92; margin-bottom: 0.85rem; }
+    .rastreo-box { background: #fff7ed; border: 1px solid #fdba74; border-radius: 14px; padding: 1.15rem; margin-top: 1.4rem; }
     .rastreo-form { display: flex; gap: 0.5rem; margin-top: 0.65rem; }
     .rastreo-form input { flex: 1; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid #fb923c; font-size: 0.95rem; text-transform: uppercase; background: #fff; }
     .rastreo-form button { background: var(--naranja); color: #fff; border: none; padding: 0.65rem 1.15rem; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .cierre-final { text-align: center; background: #fff; border-radius: 16px; padding: 1.5rem 1.1rem; margin-top: 1.6rem; border: 1px solid #fed7aa; }
+    .cierre-final h3 { font-size: 1.15rem; color: var(--carbon); margin-bottom: 0.4rem; }
+    .cierre-final p { font-size: 0.9rem; color: var(--gris); margin-bottom: 1rem; }
     footer { text-align: center; font-size: 0.82rem; color: var(--gris); padding: 1.5rem 1rem; border-top: 1px solid #fed7aa; }
   </style>
 </head>
-<body>
-  <header>
-    <img src="logo.png" alt="Mandaditos Manzanilla" class="logo-icono" />
-    <span class="tag-local">🔥 Radar en vivo de lo que SÍ hay abierto hoy</span>
-    <h1>Mandaditos Manzanilla</h1>
-    <p>¿Antojo, visita sorpresa o vas rumbo a la fiesta y no tienes en qué ir? Mira al instante qué puestos, fondas y tiendas están abiertos y recíbelo en tu puerta.</p>
-    <a id="cta-principal" class="btn-wa" href="#">💬 Ver qué hay abierto por WhatsApp</a>
-    <span class="sub-cta">Sin descargar apps • Pides por mensaje y pagas en efectivo al recibir</span>
-  </header>
-
-  <main>
-    <h2>¿Qué se te ofrece ahorita?</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>🌮 1. Fondas, Tacos y Puestos</h3>
-        <p>Olvídate de dar vueltas viendo qué abrió. Consulta qué cocinas están prendidas hoy y pide al precio exacto de mostrador.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Ver comida abierta →</a>
-      </div>
-      <div class="card">
-        <h3>🍻 2. Bebidas, Hielo y Botanas</h3>
-        <p>¿Te llegó visita o vas a reunión? Encarga combos de tiendas y depósitos directos hasta tu casa o cabaña sin salir.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir bebidas y botanas →</a>
-      </div>
-      <div class="card">
-        <h3>📦 3. Mandaditos del Pueblo</h3>
-        <p>Si no tienes vehículo o estás ocupado, recogemos tus encargos, compras o paquetes y te los llevamos al momento.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir un mandadito →</a>
-      </div>
-      <div class="card">
-        <h3>🚕 4. Pedir Mototaxi a tu Puerta</h3>
-        <p>Solicita traslado directo desde tu ubicación actual sin llamadas y acuerda tu viaje directo con el conductor.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Solicitar mototaxi →</a>
-      </div>
-    </div>
-
-    <h2>Tarifas Claras (Ajustadas por Distancia y Terreno)</h2>
-    <div class="tarifas">
-      <ul>
-        <li><strong>Zona Urbana del Pueblo (hasta 2 km):</strong> $30 MXN tarifa única en mototaxi (+$8 MXN por km extra en zona plana/carretera).</li>
-        <li><strong>Cabañas, Cerro, Brecha o Carga Pesada:</strong> Desde $80 MXN en vehículo especial (+$15 MXN por km extra, calculado por distancia y pendiente).</li>
-        <li><strong>Promoción Envío Gratis:</strong> Busca la insignia 🎁 en locales participantes al superar su compra mínima.</li>
-      </ul>
-    </div>
-
-
-    <div class="rastreo-box">
-      <h3>📍 ¿Ya viene tu pedido en camino?</h3>
-      <p style="font-size:0.9rem;color:#7c2d12;">Escribe tu folio (ej. <strong>PED-114</strong>) para seguir el mapa en vivo de tu repartidor:</p>
-      <form class="rastreo-form" onsubmit="irRastreo(event)">
-        <input id="folio-input" type="text" placeholder="PED-114" required />
-        <button type="submit">Rastrear</button>
-      </form>
-    </div>
-  </main>
-
-  <footer>
-    Mandaditos Manzanilla • Una plaza de <strong>Mandaditos Sierra del Tigre</strong><br />
-    Servicio local en La Manzanilla de la Paz, Jalisco y alrededores (hasta 12 km).
-  </footer>
-
-  <script>
-    const TELEFONO_BOT = "15551493645"; // Cambiar por número oficial de México (ej. 521351XXXXXXX) al activar chip nuevo
-    document.getElementById("cta-principal").href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent("Hola")}`;
-    document.querySelectorAll(".wa-link").forEach(el => {
-      el.href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
-    });
-    function irRastreo(e) {
-      e.preventDefault();
-      const folio = document.getElementById("folio-input").value.trim().toUpperCase();
-      if (folio) window.location.href = `seguir.html?folio=${encodeURIComponent(folio)}`;
-    }
-  </script>
-</body>
-</html>
