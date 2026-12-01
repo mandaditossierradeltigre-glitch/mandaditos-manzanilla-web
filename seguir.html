@@ -38,14 +38,24 @@
     const folio = (params.get("folio") || "").trim().toUpperCase();
     document.getElementById("titulo-folio").textContent = folio ? `(${folio})` : "";
 
-    const mapa = L.map("mapa").setView([CENTRO_LAT, CENTRO_LON], 15);
+    const mapa = L.map("mapa").setView(L.latLng(CENTRO_LAT, CENTRO_LON), 15);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap"
     }).addTo(mapa);
 
-    const iconoMoto = L.divIcon({ html: '<div style="font-size:28px;">🛵</div>', className: "", iconSize:, iconAnchor: [16, 16] });
-    const iconoCasa = L.divIcon({ html: '<div style="font-size:28px;">🏡</div>', className: "", iconSize:, iconAnchor: [16, 16] });
+    const iconoMoto = L.divIcon({
+      html: '<div style="font-size:28px;">🛵</div>',
+      className: "",
+      iconSize: L.point(32, 32),
+      iconAnchor: L.point(16, 16)
+    });
+    const iconoCasa = L.divIcon({
+      html: '<div style="font-size:28px;">🏡</div>',
+      className: "",
+      iconSize: L.point(32, 32),
+      iconAnchor: L.point(16, 16)
+    });
 
     let marcadorMoto = null;
     let marcadorCasa = null;
@@ -69,10 +79,13 @@
         const data = await resp.json();
         document.getElementById("badge-estatus").textContent = data.estatus || "En curso";
 
-        const puntos = [];
+        let bounds = L.latLngBounds();
+        let hayPuntos = false;
+
         if (data.destino_lat && data.destino_lon) {
-          const posCasa = [parseFloat(data.destino_lat), parseFloat(data.destino_lon)];
-          puntos.push(posCasa);
+          const posCasa = L.latLng(parseFloat(data.destino_lat), parseFloat(data.destino_lon));
+          bounds.extend(posCasa);
+          hayPuntos = true;
           if (!marcadorCasa) {
             marcadorCasa = L.marker(posCasa, { icon: iconoCasa }).addTo(mapa).bindPopup("Punto de entrega");
           } else {
@@ -81,26 +94,27 @@
         }
 
         if (data.repartidor_lat && data.repartidor_lon) {
-          const posMoto = [parseFloat(data.repartidor_lat), parseFloat(data.repartidor_lon)];
-          puntos.push(posMoto);
+          const posMoto = L.latLng(parseFloat(data.repartidor_lat), parseFloat(data.repartidor_lon));
+          bounds.extend(posMoto);
+          hayPuntos = true;
           if (!marcadorMoto) {
             marcadorMoto = L.marker(posMoto, { icon: iconoMoto }).addTo(mapa).bindPopup("Tu repartidor en camino");
           } else {
             marcadorMoto.setLatLng(posMoto);
           }
           document.getElementById("texto-detalle").innerHTML =
-            `<strong>🛵 Repartidor en movimiento</strong> • Origen: ${data.origen || "Comercio local"} • Última actualización: ${new Date().toLocaleTimeString()}`;
+            `<strong>🛵 Repartidor en movimiento</strong> • Origen: ${data.origen || "Comercio local"} • Actualizado: ${new Date().toLocaleTimeString()}`;
         } else {
           document.getElementById("texto-detalle").innerHTML =
             `<strong>⏳ Esperando señal GPS del repartidor</strong> • Estatus: ${data.estatus}`;
         }
 
-        if (primerCentrado && puntos.length > 0) {
+        if (primerCentrado && hayPuntos) {
           primerCentrado = false;
-          if (puntos.length === 2) {
-            mapa.fitBounds(L.latLngBounds(puntos), { padding: [50, 50] });
+          if (data.destino_lat && data.repartidor_lat) {
+            mapa.fitBounds(bounds, { padding: L.point(45, 45) });
           } else {
-            mapa.setView(puntos[0], 16);
+            mapa.setView(bounds.getCenter(), 16);
           }
         }
       } catch (err) {
