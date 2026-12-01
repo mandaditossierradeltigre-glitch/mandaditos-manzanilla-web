@@ -45,11 +45,12 @@
 
     try {
       if (window.L) {
-        mapa = L.map("mapa").setView(L.latLng(CENTRO_LAT, CENTRO_LON), 15);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(mapa);
+     mapa = L.map("mapa").setView(L.latLng(CENTRO_LAT, CENTRO_LON), 15);
+     L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", {
+       maxZoom: 19,
+       attribution: "&copy; OpenStreetMap"
+     }).addTo(mapa);
+     setTimeout(() => mapa.invalidateSize(), 400);
       }
     } catch (e) {
       document.getElementById("mapa").innerHTML = "<p style='padding:2rem;text-align:center;'>Mapa cargando...</p>";
