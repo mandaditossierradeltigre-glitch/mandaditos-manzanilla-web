@@ -55,3 +55,125 @@
     footer { text-align: center; font-size: 0.82rem; color: var(--gris); padding: 1.5rem 1rem; border-top: 1px solid #fed7aa; }
   </style>
 </head>
+<body>
+  <header>
+    <img src="logo.png" alt="Mandaditos Manzanilla" class="logo-icono" />
+    <span class="tag-local">🔥 Radar local en vivo</span>
+    <h1>Mandaditos Manzanilla</h1>
+    <p>¿Qué está abierto hoy en La Manzanilla de la Paz? Consulta los negocios prendidos ahorita, descubre su menú disponible y pide directo por WhatsApp sin salir de casa.</p>
+    <a id="cta-principal" class="btn-wa" href="#">💬 Consultar qué está abierto por WhatsApp</a>
+    <span class="sub-cta">Sin descargar aplicaciones • Pagas en efectivo al recibir</span>
+  </header>
+
+  <main>
+    <h2>¿Qué puedes hacer con Mandaditos Manzanilla?</h2>
+    <p class="subtitulo-sec">Encuentra negocios abiertos, explora sus productos y solicita mandados o traslados desde un mismo contacto.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>🌮 1. Comida, fondas, tacos y puestos</h3>
+        <p>Olvídate de dar vueltas viendo qué abrió. Consulta qué cocinas están prendidas hoy, entra a su menú y pide al precio exacto de mostrador.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Ver comida abierta →</a>
+      </div>
+      <div class="card">
+        <h3>🍻 2. Bebidas, hielo y botanas</h3>
+        <p>¿Te llegó visita de sorpresa o vas a reunión? Encuentra tiendas y depósitos abiertos y recíbelo directo en tu casa o cabaña.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Ver bebidas y botanas →</a>
+      </div>
+      <div class="card">
+        <h3>📦 3. Mandaditos del pueblo</h3>
+        <p>Si no tienes vehículo o estás ocupado, hacemos tu compra, recogemos un paquete o resolvemos tu encargo al momento.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir un mandadito →</a>
+      </div>
+      <div class="card">
+        <h3>🚕 4. Mototaxi a tu puerta</h3>
+        <p>¿Necesitas trasladarte? Solicita un mototaxi desde tu ubicación actual sin llamadas y acuerda tu viaje directo con el conductor.</p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Solicitar mototaxi →</a>
+      </div>
+    </div>
+
+    <h2>Así funciona el radar</h2>
+    <div class="pasos">
+      <div class="paso">
+        <span class="paso-num">Paso 1</span>
+        <h4>Consulta lo abierto</h4>
+        <p>Escribe <strong>Hola</strong> en WhatsApp, elige categoría y mira qué locales están abiertos ahorita.</p>
+      </div>
+      <div class="paso">
+        <span class="paso-num">Paso 2</span>
+        <h4>Comparte ubicación</h4>
+        <p>Envía tu ubicación actual (📎) para validar cobertura (12 km) y desplegar el menú con precios.</p>
+      </div>
+      <div class="paso">
+        <span class="paso-num">Paso 3</span>
+        <h4>Arma tu pedido</h4>
+        <p>Selecciona por número lo que se te antojó y revisa el total exacto antes de enviar.</p>
+      </div>
+      <div class="paso">
+        <span class="paso-num">Paso 4</span>
+        <h4>Confirma y rastrea</h4>
+        <p>Confirma tus datos de entrega, recibe tu PIN de seguridad y sigue el mapa en vivo.</p>
+      </div>
+    </div>
+    <div class="nota-habito">
+      💡 <strong>¿Hoy no necesitas pedir nada?</strong> Puedes consultar qué negocios están abiertos en el pueblo y volver cuando se te ofrezca algo. El radar está pensado para acompañarte en tu día a día.
+    </div>
+
+    <h2>Tarifas claras según tu recorrido</h2>
+    <div class="caja-blanca">
+      <ul>
+        <li><strong>Zona Urbana del Pueblo (hasta 2 km):</strong> $30 MXN tarifa única en mototaxi (+$8 MXN por km extra en zona plana o carretera).</li>
+        <li><strong>Cabañas, Cerro, Brecha o Carga Pesada:</strong> Desde $80 MXN en vehículo especial (+$15 MXN por km extra, ajustado por distancia y pendiente).</li>
+        <li><strong>Promoción Envío Gratis:</strong> Busca la insignia 🎁 en locales participantes al superar su compra mínima.</li>
+      </ul>
+    </div>
+
+    <h2>Disponibilidad y entregas</h2>
+    <div class="caja-blanca">
+      <p style="font-size:0.9rem;color:#44403c;">
+        La apertura de los negocios y el turno de los repartidores funcionan de manera independiente. Si en algún momento no hay unidades activas, <strong>puedes seguir consultando qué establecimientos están abiertos</strong> en el pueblo. Antes de confirmar cualquier orden, siempre conocerás el importe final y tus condiciones de entrega.
+      </p>
+    </div>
+
+    <div class="rastreo-box">
+      <h3>📍 ¿Ya viene tu pedido en camino?</h3>
+      <p style="font-size:0.9rem;color:#7c2d12;">Escribe tu folio (ej. <strong>PED-114</strong>) para seguir el mapa en vivo de tu repartidor:</p>
+      <form class="rastreo-form" onsubmit="irRastreo(event)">
+        <input id="folio-input" type="text" placeholder="PED-114" required />
+        <button type="submit">Rastrear</button>
+      </form>
+    </div>
+
+    <div class="caja-comercio">
+      <h3>🏪 Tu negocio también puede estar en el radar</h3>
+      <p>Haz que más vecinos y visitantes te encuentren cuando consulten qué está abierto en La Manzanilla de la Paz. <strong>0% de comisión sobre tus productos</strong>: cobras el 100% de tu precio de mostrador en efectivo. Comienzas con hasta 5 productos estrella en vitrina y creces conforme sumas entregas exitosas.</p>
+      <a class="btn-wa wa-link" data-msg="Hola, quiero participar con mi negocio en Mandaditos Manzanilla" href="#">Quiero participar con mi negocio</a>
+    </div>
+
+    <div class="cierre-final">
+      <h3>Tu pueblo, sus negocios y tus mandados, en un solo WhatsApp</h3>
+      <p>Guarda Mandaditos Manzanilla en tus contactos y úsalo cuando tengas antojo, visita o necesites resolver un encargo sin salir.</p>
+      <a id="cta-cierre" class="btn-wa" href="#">💬 Abrir Mandaditos por WhatsApp</a>
+    </div>
+  </main>
+
+  <footer>
+    Mandaditos Manzanilla • Una plaza de <strong>Mandaditos Sierra del Tigre</strong><br />
+    Servicio local en La Manzanilla de la Paz, Jalisco y alrededores (hasta 12 km).
+  </footer>
+
+  <script>
+    const TELEFONO_BOT = "15551493645"; // Cambiar por número oficial de México (ej. 521351XXXXXXX) al activar chip nuevo
+    const urlHola = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent("Hola")}`;
+    document.getElementById("cta-principal").href = urlHola;
+    document.getElementById("cta-cierre").href = urlHola;
+    document.querySelectorAll(".wa-link").forEach(el => {
+      el.href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
+    });
+    function irRastreo(e) {
+      e.preventDefault();
+      const folio = document.getElementById("folio-input").value.trim().toUpperCase();
+      if (folio) window.location.href = `seguir.html?folio=${encodeURIComponent(folio)}`;
+    }
+  </script>
+</body>
+</html>
