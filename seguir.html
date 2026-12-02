@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="logo.png" />
   <title>Rastreo en Vivo | Mandaditos Manzanilla</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f8fafc; color: #0f172a; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #064e3b; color: #fff; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+    body { background: #fffbeb; color: #1c1917; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #1c1917; color: #fffbeb; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ea580c; }
     header h1 { font-size: 1.05rem; }
-    .badge { background: #16a34a; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
-    #visor-mapa { flex: 1; width: 100%; border: none; background: #e2e8f0; }
-    .barra-info { background: #fff; padding: 0.95rem 1rem; border-top: 1px solid #cbd5e1; box-shadow: 0 -4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 0.6rem; }
-    .barra-info p { font-size: 0.9rem; color: #334155; }
-    .btn-maps { display: none; text-align: center; background: #2563eb; color: #fff; text-decoration: none; font-weight: 700; padding: 0.65rem; border-radius: 10px; font-size: 0.9rem; }
+    .badge { background: #16a34a; color: #fff; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .badge.alerta { background: #ea580c; }
+    #visor-mapa { flex: 1; width: 100%; border: none; background: #e7e5e4; }
+    .barra-info { background: #fff; padding: 0.95rem 1rem; border-top: 1px solid #fed7aa; box-shadow: 0 -4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 0.6rem; }
+    .barra-info p { font-size: 0.9rem; color: #44403c; font-weight: 500; }
+    .btn-maps { display: none; text-align: center; background: #16a34a; color: #fff; text-decoration: none; font-weight: 700; padding: 0.65rem; border-radius: 10px; font-size: 0.9rem; }
   </style>
 </head>
 <body>
@@ -40,6 +43,12 @@
 
     let ultimaUrlMapa = "";
 
+    function ponerMensaje(texto, esAlerta = false) {
+      const p = document.getElementById("texto-detalle");
+      p.textContent = texto;
+      p.style.color = esAlerta ? "#9a3412" : "#44403c";
+    }
+
     function mostrarMapaEn(lat, lon) {
       const delta = 0.0045;
       const bbox = `${(lon - delta).toFixed(5)},${(lat - delta).toFixed(5)},${(lon + delta).toFixed(5)},${(lat + delta).toFixed(5)}`;
@@ -56,39 +65,52 @@
     mostrarMapaEn(CENTRO_LAT, CENTRO_LON);
 
     async function actualizarRastreo() {
+      const badge = document.getElementById("badge-estatus");
       if (!folio) {
-        document.getElementById("badge-estatus").textContent = "Sin folio";
-        document.getElementById("texto-detalle").textContent = "Agrega ?folio=PED-114 en el enlace.";
+        badge.textContent = "Sin folio";
+        badge.classList.add("alerta");
+        ponerMensaje("Agrega ?folio=PED-114 en el enlace para rastrear tu pedido.", true);
         return;
       }
 
       try {
         const resp = await fetch(`${API_BASE}${encodeURIComponent(folio)}`);
         if (!resp.ok) {
-          document.getElementById("badge-estatus").textContent = "No activo";
-          document.getElementById("texto-detalle").textContent = `El folio ${folio} aún no tiene rastreo activo.`;
+          badge.textContent = "No activo";
+          badge.classList.add("alerta");
+          ponerMensaje(`El folio ${folio} aún no tiene rastreo activo o ya fue entregado.`, true);
           return;
         }
 
         const data = await resp.json();
-        document.getElementById("badge-estatus").textContent = data.estatus || "En camino";
+        badge.classList.remove("alerta");
+        badge.textContent = data.estatus || "En camino";
 
         if (data.repartidor_lat && data.repartidor_lon) {
           const lat = parseFloat(data.repartidor_lat);
           const lon = parseFloat(data.repartidor_lon);
           mostrarMapaEn(lat, lon);
-          document.getElementById("texto-detalle").innerHTML =
-            `<strong>🛵 Repartidor en movimiento</strong> • GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)} • ${new Date().toLocaleTimeString()}`;
+
+          const seg = typeof data.segundos_atras === "number" ? data.segundos_atras : null;
+          if (seg !== null && seg > 45) {
+            const mins = Math.floor(seg / 60);
+            const tiempoTxt = mins >= 1 ? `hace ${mins} min` : `hace ${seg} seg`;
+            badge.classList.add("alerta");
+            ponerMensaje(`⚠️ Última ubicación reportada ${tiempoTxt} (posible pérdida temporal de señal o pantalla bloqueada).`, true);
+          } else {
+            const frescoTxt = seg !== null ? `hace ${seg} seg` : new Date().toLocaleTimeString();
+            ponerMensaje(`🛵 Repartidor en movimiento • Actualizado ${frescoTxt}`);
+          }
         } else if (data.destino_lat && data.destino_lon) {
           mostrarMapaEn(parseFloat(data.destino_lat), parseFloat(data.destino_lon));
-          document.getElementById("texto-detalle").innerHTML =
-            `<strong>⏳ Esperando señal GPS del repartidor</strong> • Mostrando zona de entrega`;
+          ponerMensaje("⏳ Esperando señal GPS del repartidor • Mostrando zona de entrega");
         } else {
-          document.getElementById("texto-detalle").innerHTML =
-            `<strong>⏳ Esperando señal GPS del repartidor</strong> • Estatus: ${data.estatus}`;
+          ponerMensaje(`⏳ Esperando señal GPS del repartidor • Estatus: ${data.estatus || "Asignado"}`);
         }
       } catch (err) {
-        document.getElementById("texto-detalle").textContent = "Reconectando señal con el servidor...";
+        badge.textContent = "Reconectando";
+        badge.classList.add("alerta");
+        ponerMensaje("⚠️ Reconectando señal con el servidor...", true);
       }
     }
 
@@ -97,4 +119,3 @@
   </script>
 </body>
 </html>
-
