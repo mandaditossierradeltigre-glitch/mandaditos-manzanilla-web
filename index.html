@@ -55,6 +55,8 @@
     footer { text-align: center; font-size: 0.82rem; color: var(--gris); padding: 1.5rem 1rem; border-top: 1px solid #fed7aa; }
   </style>
 </head>
+
+html
 <body>
   <header>
     <img src="logo.png" alt="Mandaditos Manzanilla" class="logo-icono" />
@@ -81,13 +83,13 @@
       </div>
       <div class="card">
         <h3>📦 3. Mandaditos del pueblo</h3>
-        <p>Si no tienes vehículo o estás ocupado, solicita tu mandado y confirma la disponibilidad por WhatsApp.</p>
+        <p>Si no tienes vehículo o estás ocupado, solicita tu mandado y confirma la disponibilidad y el costo del servicio por WhatsApp.</p>
         <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir un mandadito →</a>
       </div>
       <div class="card">
         <h3>🚕 4. Mototaxi a tu puerta</h3>
-        <p>¿Necesitas trasladarte? Solicita un mototaxi desde el lugar que nos indiques sin llamadas y acuerda tu viaje directo con el conductor.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Solicitar mototaxi →</a>
+        <p>¿Necesitas trasladarte? Encuentra y contacta mototaxis disponibles desde Mandaditos Manzanilla. Solicita el contacto del conductor y acuerda directamente con él los detalles, el costo y las condiciones de tu viaje.<br /><br /><span style="font-size:0.84rem;color:#57534e;">Mandaditos facilita el contacto como beneficio de su plataforma, sin cobrar comisión por estos viajes.</span></p>
+        <a class="btn-mini wa-link" data-msg="Hola" href="#">Contactar mototaxi →</a>
       </div>
     </div>
 
@@ -101,7 +103,7 @@
       <div class="paso">
         <span class="paso-num">Paso 2</span>
         <h4>Comparte ubicación</h4>
-        <p>Selecciona un local y envía tu ubicación actual (📎) para validar cobertura y desplegar el menú disponible a domicilio.</p>
+        <p>Selecciona un local, y envía tu ubicación actual (📎) para validar cobertura y desplegar el menú disponible a domicilio.</p>
       </div>
       <div class="paso">
         <span class="paso-num">Paso 3</span>
@@ -111,7 +113,7 @@
       <div class="paso">
         <span class="paso-num">Paso 4</span>
         <h4>Confirma y da seguimiento</h4>
-        <p>Confirma tus datos, conoce las condiciones de entrega y da seguimiento a tu servicio.</p>
+        <p>Conoce el total y las condiciones antes de confirmar, recibe tu aviso de asignación y da seguimiento a tu servicio.</p>
       </div>
     </div>
     <div class="nota-habito">
@@ -121,15 +123,19 @@
     <h2>Tarifas desde $30 MXN</h2>
     <div class="caja-blanca">
       <ul>
-        <li><strong>Zona Urbana del Pueblo (hasta 2 km):</strong> $30 MXN tarifa única en mototaxi (+$8 MXN por km extra en zona plana o carretera). Busca la insignia 🎁 en locales participantes y recibe tu envío gratis.</li>
+        <li><strong>Zona Urbana del Pueblo (hasta 2 km):</strong> $30 MXN de tarifa única en mototaxi (+$8 MXN por km adicional en zona plana o carretera).</li>
+        <li><strong>🎁 Envío gratis en comercios participantes:</strong> Busca la insignia de regalo. Cada comercio establece su propio monto mínimo de compra para obtener el beneficio. Promoción válida dentro de la zona urbana del pueblo.</li>
         <li><strong>Cabañas, Cerro, Brecha o Carga Pesada:</strong> Desde $80 MXN en vehículo especial (+$15 MXN por km extra, ajustado por distancia y pendiente).</li>
       </ul>
     </div>
 
     <h2>Disponibilidad y entregas</h2>
     <div class="caja-blanca">
-      <p style="font-size:0.9rem;color:#44403c;">
-        La apertura de los negocios y la disponibilidad de los repartidores funcionan de manera independiente. Si en algún momento no hay unidades activas, <strong>puedes seguir consultando qué establecimientos están abiertos</strong> en el pueblo. Los límites de pedido y condiciones de entrega se informan con claridad antes de confirmar tu solicitud.
+      <p style="font-size:0.9rem;color:#44403c;margin-bottom:0.65rem;">
+        La apertura de los negocios y el turno de los repartidores funcionan de manera independiente. Si en algún momento no hay unidades activas, <strong>puedes seguir consultando qué establecimientos están abiertos</strong> en el pueblo. Antes de confirmar cualquier orden, siempre conocerás el importe final y tus condiciones de entrega.
+      </p>
+      <p style="font-size:0.86rem;color:#57534e;border-top:1px solid #fed7aa;padding-top:0.6rem;">
+        <strong>Servicio de contacto:</strong> Mandaditos Manzanilla facilita la comunicación entre usuarios y conductores. El viaje se acuerda y se paga directamente con el conductor. Mandaditos no cobra comisión por estas operaciones ni participa en el cobro del traslado.
       </p>
     </div>
 
@@ -147,7 +153,7 @@
       <p>Guarda Mandaditos Manzanilla en tus contactos y úsalo cuando tengas antojo, visita o necesites resolver un encargo sin salir.</p>
       <a id="cta-cierre" class="btn-wa" href="#">💬 Abrir Mandaditos por WhatsApp</a>
       <p style="margin-top:1.1rem;margin-bottom:0;font-size:0.86rem;">
-        <a href="unete.html" style="color:#9a3412;font-weight:700;text-decoration:none;">🏪 ¿Tienes un negocio o deseas participar como repartidor? Conoce cómo funciona →</a>
+        <a href="unete.html" style="color:#9a3412;font-weight:700;text-decoration:none;">🏪 ¿Tienes un negocio o deseas participar como repartidor? Conoce los detalles →</a>
       </p>
     </div>
   </main>
@@ -160,11 +166,11 @@
 
   <script>
     const TELEFONO_BOT = "15551493645"; // Cambiar por número oficial de México (ej. 521351XXXXXXX) al activar chip nuevo
-    const urlHola = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent("Hola")}`;
+    const urlHola = `https://wa.me/${TELEFONO_BOT}?text=${encodeURIComponent("Hola")}`;
     document.getElementById("cta-principal").href = urlHola;
     document.getElementById("cta-cierre").href = urlHola;
     document.querySelectorAll(".wa-link").forEach(el => {
-      el.href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
+      el.href = `https://wa.me/${TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
     });
     function irRastreo(e) {
       e.preventDefault();
