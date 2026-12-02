@@ -3,27 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="logo.png" />
   <title>Ruta en Vivo | Repartidor</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 1.2rem; }
-    .panel { max-width: 440px; width: 100%; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 1.4rem; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    h1 { font-size: 1.3rem; margin-bottom: 0.4rem; color: #4ade80; }
-    p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 1rem; }
-    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 0.25rem; }
-    input { width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; margin-bottom: 0.85rem; text-transform: uppercase; }
+    body { background: #1c1917; color: #fffbeb; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 1.2rem; }
+    .panel { max-width: 440px; width: 100%; margin: 0 auto; background: #292524; border-radius: 16px; padding: 1.4rem; border: 1px solid #44403c; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    h1 { font-size: 1.3rem; margin-bottom: 0.4rem; color: #fb923c; }
+    p { font-size: 0.9rem; color: #d6d3d1; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.82rem; color: #a8a29e; margin-bottom: 0.25rem; }
+    input { width: 100%; padding: 0.7rem; border-radius: 8px; border: 1px solid #57534e; background: #1c1917; color: #fff; font-size: 1rem; margin-bottom: 0.85rem; text-transform: uppercase; }
     button { width: 100%; padding: 0.85rem; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-bottom: 0.6rem; }
-    .btn-iniciar { background: #22c55e; color: #052e16; }
+    .btn-iniciar { background: #16a34a; color: #fff; }
     .btn-detener { background: #ef4444; color: #fff; display: none; }
-    .estado { background: #0f172a; border-radius: 10px; padding: 0.85rem; font-size: 0.88rem; color: #38bdf8; border: 1px solid #1e3a8a; margin-top: 0.5rem; }
-    .pulso { display: inline-block; width: 10px; height: 10px; background: #22c55e; border-radius: 50%; margin-right: 6px; animation: parpadeo 1.2s infinite; }
-    @keyframes parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .estado { background: #1c1917; border-radius: 10px; padding: 0.85rem; font-size: 0.88rem; color: #38bdf8; border: 1px solid #44403c; margin-top: 0.5rem; white-space: pre-line; }
   </style>
 </head>
 <body>
   <div class="panel">
     <h1>🛵 Transmisor de Ruta en Vivo</h1>
-    <p>Mantén esta pantalla abierta mientras vas en camino para que el cliente vea tu llegada en el mapa.</p>
+    <p>Mantén esta pantalla encendida mientras vas en camino para que el cliente vea tu llegada en el mapa.</p>
 
     <label for="folio">Folio del Pedido (ej. PED-111)</label>
     <input id="folio" type="text" placeholder="PED-111" />
@@ -44,7 +43,21 @@
     if (params.get("rep")) document.getElementById("rep").value = params.get("rep").toUpperCase();
 
     let watchId = null;
+    let transmitiendo = false;
+    let enviando = false;
     let ultimoEnvio = 0;
+    let controladorFetch = null;
+
+    function ponerEstado(texto, color = "#38bdf8") {
+      const log = document.getElementById("log");
+      log.style.color = color;
+      log.textContent = texto;
+    }
+
+    function restaurarBotones() {
+      document.getElementById("btn-start").style.display = "block";
+      document.getElementById("btn-stop").style.display = "none";
+    }
 
     function iniciarGPS() {
       const folio = document.getElementById("folio").value.trim().toUpperCase();
@@ -52,49 +65,66 @@
       if (!folio || !rep) { alert("Escribe el folio y tu ID de repartidor."); return; }
       if (!navigator.geolocation) { alert("Tu navegador no soporta GPS."); return; }
 
+      transmitiendo = true;
+      ultimoEnvio = 0;
       document.getElementById("btn-start").style.display = "none";
       document.getElementById("btn-stop").style.display = "block";
-      document.getElementById("log").innerHTML = '<span class="pulso"></span>Obteniendo señal GPS...';
+      ponerEstado("⏳ Obteniendo señal GPS...", "#facc15");
 
       watchId = navigator.geolocation.watchPosition(
         async (pos) => {
+          if (!transmitiendo || enviando) return;
           const ahora = Date.now();
           if (ahora - ultimoEnvio < 7000) return;
-          ultimoEnvio = ahora;
 
+          enviando = true;
+          controladorFetch = new AbortController();
           const lat = pos.coords.latitude;
           const lon = pos.coords.longitude;
+
           try {
             const resp = await fetch(API_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ folio, repartidor_id: rep, lat, lon })
+              body: JSON.stringify({ folio, repartidor_id: rep, lat, lon }),
+              signal: controladorFetch.signal
             });
-            const data = await resp.json();
+            const textoResp = await resp.text();
+            let data = {};
+            try { data = JSON.parse(textoResp); } catch (_) {}
+
+            if (!transmitiendo) return;
             const hora = new Date().toLocaleTimeString();
+
             if (resp.ok) {
-              document.getElementById("log").innerHTML =
-                `<span class="pulso"></span><strong>Transmitiendo (${hora})</strong><br>Folio: ${folio} • GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+              ultimoEnvio = Date.now();
+              ponerEstado(`🟢 Transmitiendo (${hora})\nFolio: ${folio} • GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`, "#4ade80");
             } else {
-              document.getElementById("log").innerHTML = `⚠️ Aviso: ${data.detail || "No se pudo actualizar"}`;
+              ponerEstado(`⚠️ Servidor (${resp.status}): ${data.detail || "No autorizado o pedido cerrado"}`, "#fb923c");
             }
           } catch (err) {
-            document.getElementById("log").innerHTML = "⚠️ Reconectando con el servidor...";
+            if (err.name !== "AbortError" && transmitiendo) {
+              ponerEstado("⚠️ Reconectando con el servidor...", "#facc15");
+            }
+          } finally {
+            enviando = false;
           }
         },
         (err) => {
-          document.getElementById("log").innerHTML = `❌ Activa el GPS de tu celular y permite el acceso (${err.message}).`;
+          detenerGPS(false);
+          ponerEstado(`❌ Error GPS: Activa la ubicación y permite el acceso (${err.message}).`, "#f87171");
         },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
       );
     }
 
-    function detenerGPS() {
+    function detenerGPS(mostrarMensaje = true) {
+      transmitiendo = false;
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
       watchId = null;
-      document.getElementById("btn-start").style.display = "block";
-      document.getElementById("btn-stop").style.display = "none";
-      document.getElementById("log").textContent = "Transmisión detenida.";
+      if (controladorFetch) controladorFetch.abort();
+      restaurarBotones();
+      if (mostrarMensaje) ponerEstado("⏹️ Transmisión detenida.", "#a8a29e");
     }
   </script>
 </body>
