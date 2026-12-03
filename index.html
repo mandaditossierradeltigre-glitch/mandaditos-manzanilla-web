@@ -9,6 +9,7 @@
   <style>
 
     :root {
+      color-scheme: light;
       --naranja: #f36b2b;
       --naranja-oscuro: #c94f1b;
       --petroleo: #17666a;
@@ -55,8 +56,9 @@
     }
     .logo-icono {
       width: 58px; height: 58px; border-radius: 17px; object-fit: contain;
-      padding: 3px; display: block; background: #fff; border: 1px solid var(--borde);
+      padding: 3px; display: grid; place-items: center; background: #fff; border: 1px solid var(--borde);
     }
+    .logo-marca-grafica { background: var(--naranja); color: #fff; font-size: 2.6rem; font-weight: 800; line-height: 1; border: 0; }
     .marca-texto { font-size: 1.12rem; font-weight: 850; line-height: 1.08; letter-spacing: -.04em; }
     .marca-texto span { display: block; }
     .tag-local {
@@ -104,7 +106,7 @@
     }
     .pin-radar span { transform: rotate(45deg); }
     .tienda {
-      position: relative; z-index: 1; width: 64%; max-width: 310px; margin-top: 4.5rem;
+      position: relative; z-index: 1; width: 59%; max-width: 290px; margin: 3.5rem 0 0 3rem;
       padding: 1.2rem 1rem 1rem; border-radius: 16px 16px 12px 12px;
       background: #fffdf8; border: 2px solid #e9c9a5; box-shadow: 0 16px 30px rgba(24,37,45,.12);
       text-align: center;
@@ -114,7 +116,7 @@
     .tienda-puerta { display: inline-block; width: 25px; height: 48px; margin: 0 .3rem; vertical-align: bottom; border-radius: 5px 5px 0 0; background: #d5a16f; }
     .tienda-nombre { display: block; margin-top: .7rem; font-size: .95rem; font-weight: 850; color: var(--petroleo-oscuro); }
     .burbuja-info {
-      position: absolute; left: 7%; bottom: 9%; max-width: 185px; padding: .8rem 1rem;
+      position: absolute; left: 4%; bottom: 7%; max-width: 155px; padding: .7rem .8rem; z-index: 2;
       border-radius: 15px; background: #fff; color: var(--petroleo-oscuro);
       box-shadow: 0 8px 24px rgba(24,37,45,.10); font-size: .86rem; font-weight: 750;
     }
@@ -171,6 +173,7 @@
     }
     @media (max-width: 480px) {
       .logo-icono { width: 48px; height: 48px; border-radius: 14px; }
+      .logo-marca-grafica { font-size: 2.15rem; }
       .marca-texto { font-size: 1rem; }
       .tag-local { margin-left: 0; font-size: .7rem; }
       header h1 { font-size: 2.65rem; }
@@ -192,7 +195,7 @@
 <body>
   <header>
     <div class="barra-marca">
-      <img src="logo.png" alt="Mandaditos Manzanilla" class="logo-icono" />
+      <div class="logo-icono logo-marca-grafica" role="img" aria-label="Símbolo de Mandaditos Manzanilla">⌖</div>
       <div class="marca-texto"><span>Mandaditos</span><span>Manzanilla</span></div>
       <span class="tag-local">● RADAR LOCAL</span>
     </div>
