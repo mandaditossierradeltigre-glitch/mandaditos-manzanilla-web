@@ -4,91 +4,409 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#fffbeb" />
   <link rel="icon" href="logo.png" />
   <title>Participa en el Radar | Comercios y Repartidores — Mandaditos Manzanilla</title>
+  <meta name="description" content="Conoce cómo pueden participar los comercios locales y los repartidores en Mandaditos Manzanilla." />
   <style>
     :root {
       --naranja: #ea580c;
       --naranja-oscuro: #9a3412;
       --carbon: #1c1917;
       --crema: #fffbeb;
+      --crema-profundo: #fff3dc;
       --wa-verde: #16a34a;
+      --petroleo: #155e63;
+      --petroleo-oscuro: #134e4a;
       --texto: #1c1917;
       --gris: #57534e;
+      --borde: #f3d7b2;
+      --blanco: #fff;
+      --sombra: 0 5px 18px rgba(28, 25, 23, .07);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--crema); color: var(--texto); line-height: 1.55; }
-    header { background: linear-gradient(135deg, var(--carbon) 0%, var(--naranja-oscuro) 60%, var(--naranja) 100%); color: #fff; padding: 2rem 1.2rem; text-align: center; }
-    .nav-volver { display: inline-block; color: #fed7aa; text-decoration: none; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.9rem; }
-    .logo-icono { width: 76px; height: 76px; border-radius: 50%; object-fit: contain; padding: 5px; border: 3px solid #fffbeb; box-shadow: 0 6px 16px rgba(0,0,0,0.3); margin: 0 auto 0.7rem; display: block; background: #fffbeb; }
-    header h1 { font-size: 1.65rem; margin-bottom: 0.4rem; }
-    header p { opacity: 0.94; font-size: 0.95rem; max-width: 560px; margin: 0 auto; }
-    main { max-width: 740px; margin: 0 auto; padding: 1.6rem 1rem 3rem; }
-    .bloque-rol { background: #fff; border-radius: 16px; padding: 1.4rem; margin-bottom: 1.4rem; border: 1px solid #fed7aa; box-shadow: 0 4px 12px rgba(28,25,23,0.06); }
-    .bloque-rol.oscuro { background: var(--carbon); color: #fffbeb; border-color: #44403c; }
-    .etiqueta { display: inline-block; background: #fff7ed; color: var(--naranja-oscuro); font-weight: 700; font-size: 0.78rem; padding: 0.2rem 0.65rem; border-radius: 999px; margin-bottom: 0.5rem; border: 1px solid #fdba74; }
-    .bloque-rol.oscuro .etiqueta { background: rgba(234,88,12,0.2); color: #fb923c; border-color: #ea580c; }
-    h2 { font-size: 1.28rem; margin-bottom: 0.45rem; }
-    .sub-rol { font-weight: 600; font-size: 0.98rem; margin-bottom: 0.55rem; color: var(--naranja-oscuro); }
-    .bloque-rol.oscuro .sub-rol { color: #fdba74; }
-    .bloque-rol p { font-size: 0.92rem; color: var(--gris); margin-bottom: 0.85rem; }
-    .bloque-rol.oscuro p { color: #e7e5e4; }
-    ul { margin-left: 1.2rem; margin-bottom: 1.1rem; }
-    li { font-size: 0.92rem; margin-bottom: 0.48rem; }
-    .nota-reglas { font-size: 0.84rem; opacity: 0.85; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 0.75rem; margin-bottom: 1.1rem; }
-    .btn-wa { display: inline-block; background: var(--wa-verde); color: #fff; font-weight: 700; text-decoration: none; padding: 0.85rem 1.5rem; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,0.2); font-size: 0.96rem; }
-    footer { text-align: center; font-size: 0.82rem; color: var(--gris); padding: 1.5rem 1rem; border-top: 1px solid #fed7aa; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--crema);
+      color: var(--texto);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    img { max-width: 100%; }
+    a { -webkit-tap-highlight-color: transparent; }
+
+    .barra-superior {
+      background: rgba(255, 251, 235, .97);
+      border-bottom: 1px solid rgba(154, 52, 18, .12);
+    }
+    .barra-interior {
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: 82px;
+      padding: .85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      color: var(--carbon);
+      text-decoration: none;
+      min-width: 0;
+    }
+    .marca img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+    .marca-texto { font-weight: 850; line-height: 1.05; letter-spacing: -.035em; font-size: 1.12rem; }
+    .marca-texto small {
+      display: block;
+      margin-top: .28rem;
+      color: var(--naranja-oscuro);
+      font-size: .69rem;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    .volver {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      color: var(--petroleo-oscuro);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: .91rem;
+      padding: .65rem .9rem;
+      border-radius: 999px;
+      border: 1px solid #b7d8d0;
+      background: #fff;
+      white-space: nowrap;
+    }
+    .volver:hover { background: #edf8f3; }
+
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(270px, .92fr);
+      align-items: center;
+      gap: 2rem;
+    }
+    .sobrelinea {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: #ffedd5;
+      color: var(--naranja-oscuro);
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      padding: .38rem .8rem;
+      font-size: .78rem;
+      font-weight: 800;
+      margin-bottom: .9rem;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.65rem);
+      letter-spacing: -.055em;
+      line-height: 1.02;
+      margin-bottom: 1rem;
+      max-width: 650px;
+    }
+    h1 span { color: var(--naranja); }
+    .hero p {
+      font-size: clamp(1rem, 1.7vw, 1.13rem);
+      color: #44403c;
+      max-width: 620px;
+      margin-bottom: 1.1rem;
+    }
+    .hero-nota {
+      display: flex;
+      align-items: flex-start;
+      gap: .55rem;
+      color: var(--petroleo-oscuro);
+      font-weight: 650;
+      font-size: .9rem;
+    }
+    .hero-nota span { color: var(--naranja); }
+    .hero-arte {
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: .8rem;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 42%, #fff 0%, #fff6e5 60%, #ffedcf 100%);
+      border: 1px solid #f5dfbd;
+    }
+    .hero-arte img {
+      display: block;
+      width: min(100%, 360px);
+      max-height: 310px;
+      object-fit: contain;
+    }
+
+    .contenedor { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem 2.5rem; }
+    .titulo-seccion {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      justify-content: center;
+      margin: .5rem 0 1.4rem;
+      text-align: center;
+    }
+    .titulo-seccion::before, .titulo-seccion::after {
+      content: "";
+      height: 2px;
+      background: #f5a65e;
+      flex: 1;
+      max-width: 170px;
+    }
+    .titulo-seccion h2 { font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.035em; }
+
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.2rem;
+      align-items: stretch;
+    }
+    .rol {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: 22px;
+      padding: clamp(1.15rem, 2.5vw, 1.65rem);
+      box-shadow: var(--sombra);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .rol-repartidor {
+      background: var(--petroleo);
+      color: #fffdf5;
+      border-color: var(--petroleo-oscuro);
+    }
+    .rol-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .rol-arte {
+      width: 82px;
+      height: 82px;
+      flex: 0 0 82px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: var(--crema-profundo);
+      padding: .35rem;
+    }
+    .rol-repartidor .rol-arte { background: #f1f5e8; }
+    .rol-arte img { width: 100%; height: 100%; object-fit: contain; }
+    .etiqueta {
+      display: inline-block;
+      background: #fff1df;
+      color: var(--naranja-oscuro);
+      font-weight: 800;
+      font-size: .72rem;
+      padding: .24rem .62rem;
+      border-radius: 999px;
+      margin-bottom: .38rem;
+      border: 1px solid #fed7aa;
+    }
+    .rol-repartidor .etiqueta {
+      background: #e7f3e9;
+      color: var(--petroleo-oscuro);
+      border-color: #c1e1ce;
+    }
+    .rol h2 { font-size: clamp(1.28rem, 2vw, 1.58rem); line-height: 1.15; letter-spacing: -.025em; }
+    .rol .subtitulo { font-weight: 750; color: var(--naranja-oscuro); margin: 0 0 .55rem; }
+    .rol-repartidor .subtitulo { color: #ffcf9f; }
+    .rol p { color: var(--gris); font-size: .94rem; margin-bottom: .85rem; }
+    .rol-repartidor p { color: #e7f0ec; }
+    .rol ul { padding-left: 1.2rem; margin: .1rem 0 1rem; }
+    .rol li { font-size: .91rem; margin-bottom: .72rem; padding-left: .12rem; }
+    .rol li::marker { color: var(--naranja); }
+    .rol-repartidor li::marker { color: #fdba74; }
+    .rol strong { color: var(--carbon); }
+    .rol-repartidor strong { color: #fff4dc; }
+    .nota-reglas {
+      font-size: .82rem;
+      color: #e7f0ec;
+      border-top: 1px solid rgba(255,255,255,.22);
+      padding-top: .8rem;
+      margin: auto 0 1rem;
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      width: 100%;
+      margin-top: auto;
+      background: var(--wa-verde);
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      padding: .9rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, .2);
+      font-size: .95rem;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .btn-wa:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .btn-wa img { width: 23px; height: 23px; object-fit: contain; flex: 0 0 auto; }
+
+    .nota-inferior {
+      margin-top: 1.35rem;
+      background: #fff4df;
+      border: 1px solid #f5d3a5;
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: .7rem;
+      color: #514234;
+      font-size: .88rem;
+    }
+    .nota-inferior .nota-icono { color: var(--naranja); font-size: 1.2rem; line-height: 1.2; }
+    footer {
+      text-align: center;
+      font-size: .82rem;
+      color: #e7e5e4;
+      padding: 1.6rem 1rem;
+      background: var(--carbon);
+    }
+    footer strong { color: #fed7aa; }
+    footer .cobertura { display: block; max-width: 760px; margin: .45rem auto 0; color: #d6d3d1; }
+
+    @media (max-width: 760px) {
+      .barra-interior { min-height: 70px; padding: .7rem .9rem; }
+      .marca img { width: 45px; height: 45px; }
+      .marca-texto { font-size: .98rem; }
+      .marca-texto small { font-size: .61rem; }
+      .volver { font-size: .78rem; padding: .55rem .7rem; }
+      .hero { grid-template-columns: 1fr; gap: 1.1rem; padding: 1.8rem 1rem 1.5rem; }
+      h1 { font-size: clamp(2.2rem, 10vw, 3.1rem); }
+      .hero-arte { min-height: 190px; border-radius: 22px; }
+      .hero-arte img { max-height: 230px; width: min(100%, 300px); }
+      .contenedor { padding: 0 1rem 2rem; }
+      .roles { grid-template-columns: 1fr; gap: 1rem; }
+      .rol { padding: 1.2rem; }
+      .rol-arte { width: 72px; height: 72px; flex-basis: 72px; }
+    }
+    @media (max-width: 390px) {
+      .marca { gap: .45rem; }
+      .marca img { width: 38px; height: 38px; }
+      .marca-texto { font-size: .85rem; }
+      .marca-texto small { font-size: .55rem; }
+      .volver { font-size: .72rem; }
+      .rol-cabecera { align-items: flex-start; gap: .75rem; }
+      .rol-arte { width: 62px; height: 62px; flex-basis: 62px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <a class="nav-volver" href="index.html">← Volver al radar de clientes</a>
-    <img src="logo.png" alt="Mandaditos Manzanilla" class="logo-icono" />
-    <h1>Participa en Mandaditos Manzanilla</h1>
-    <p>Conectamos a clientes que necesitan un servicio con comercios locales y repartidores disponibles para atenderlo, conforme a las reglas de la plataforma.</p>
+  <nav class="barra-superior" aria-label="Navegación principal">
+    <div class="barra-interior">
+      <a class="marca" href="index.html" aria-label="Mandaditos Manzanilla, volver al radar">
+        <img src="logo.png" alt="" />
+        <span class="marca-texto">Mandaditos Manzanilla<small>🔥 Radar local</small></span>
+      </a>
+      <a class="volver" href="index.html">← Volver al radar</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-texto">
+      <div class="sobrelinea">🤝 Comercios y repartidores</div>
+      <h1>Lo local crece cuando <span>participamos.</span></h1>
+      <p>Conectamos a clientes que necesitan un servicio con comercios locales y repartidores disponibles para atenderlo, conforme a las condiciones de la plataforma.</p>
+      <div class="hero-nota"><span>●</span> Participación gradual en La Manzanilla de la Paz.</div>
+    </div>
+    <div class="hero-arte">
+      <img src="participantes.png" alt="Comerciante y repartidor colaborando" />
+    </div>
   </header>
 
-  <main>
-    <section class="bloque-rol">
-      <span class="etiqueta">🏪 Para Restaurantes, Fondas, Puestos y Tiendas</span>
-      <h2>Tu negocio también puede estar en el radar</h2>
-      <p>Haz que más vecinos y visitantes te encuentren cuando consulten qué está abierto en La Manzanilla de la Paz.</p>
-      <ul>
-        <li><strong>Sin comisión sobre tus productos:</strong> Conservas el precio de venta de tu negocio; el costo de entrega se calcula por separado.</li>
-        <li><strong>Liquidación directa en mostrador:</strong> El repartidor cubre el importe de los productos al recoger la orden (descontando promociones de envío gratis si las activaste).</li>
-        <li><strong>Catálogo inicial y crecimiento gradual:</strong> Comienza publicando hasta cinco productos en tu catálogo. Conforme demuestres confiabilidad y buen uso de la plataforma, podrás acceder a mayores privilegios.</li>
-        <li><strong>Gestión directa desde WhatsApp:</strong> Abre o cierra tu local, marca productos agotados o actualiza precios con comandos rápidos.</li>
-      </ul>
-      <a class="btn-wa wa-link" data-msg="Hola, quiero participar con mi negocio en Mandaditos Manzanilla" href="#">💬 Quiero participar con mi negocio</a>
-    </section>
+  <main class="contenedor">
+    <div class="titulo-seccion"><h2>¿Cómo puedes participar?</h2></div>
 
-    <section class="bloque-rol oscuro">
-      <span class="etiqueta">🛵 Para Mototaxis y Vehículos de Carga/Cerro</span>
-      <h2>Participa como repartidor</h2>
-      <div class="sub-rol">Tú decides cuándo estar disponible.</div>
-      <p>Mandaditos Manzanilla conecta a clientes que necesitan un servicio con repartidores que desean atender solicitudes. No necesitas mantener un turno fijo: activa tu disponibilidad desde WhatsApp cuando quieras recibir solicitudes y páusala cuando termines.</p>
-      <ul>
-        <li><strong>Conoces las condiciones del servicio:</strong> Antes de aceptar una solicitud, revisa el encargo, los límites vigentes y el pago correspondiente. En pedidos con compra en local, el repartidor adelanta el importe en mostrador y lo recupera al entregar.</li>
-        <li><strong>Esquema claro de ingresos:</strong> En pasajes de mototaxi conservas el 100% de la tarifa acordada con el pasajero (0% comisión). En envío urbano de $30 recibes $23 para ti y $7 corresponden a cuota de plataforma; en vehículo especial desde $80 recibes $65 más los adicionales correspondientes.</li>
-        <li><strong>Tu confiabilidad cuenta:</strong> El sistema considera el historial de uso y cumplimiento para determinar el acceso a las solicitudes y los privilegios disponibles.</li>
-        <li><strong>El crecimiento es gradual:</strong> Al comenzar, los pedidos tendrán límites prudentes. A medida que la plataforma acumule experiencia y estadísticas confiables, podrán habilitarse mayores posibilidades.</li>
-      </ul>
-      <div class="nota-reglas">
-        Los repartidores y comercios deberán cumplir las condiciones de participación y resolver de manera coordinada las situaciones extraordinarias. Mandaditos Manzanilla administra la plataforma, establece criterios de participación y evalúa el desempeño conforme a sus reglas de funcionamiento.
-      </div>
-      <a class="btn-wa wa-link" data-msg="Hola, quiero participar como repartidor en Mandaditos Manzanilla" href="#">💬 Quiero participar como repartidor</a>
-    </section>
+    <div class="roles">
+      <section class="rol" aria-labelledby="titulo-comercio">
+        <div class="rol-cabecera">
+          <div class="rol-arte"><img src="cat-comercios.png" alt="" /></div>
+          <div>
+            <span class="etiqueta">Para comercios</span>
+            <h2 id="titulo-comercio">Tu negocio en el radar local</h2>
+          </div>
+        </div>
+        <p>Haz que más vecinos y visitantes puedan encontrarte cuando consulten qué está abierto en La Manzanilla de la Paz.</p>
+        <ul>
+          <li><strong>Sin comisión sobre tus productos.</strong> Conservas el precio de venta de tu negocio; el costo de entrega se calcula por separado.</li>
+          <li><strong>Liquidación en mostrador.</strong> El repartidor cubre el importe de los productos al recoger la orden, considerando las promociones de envío gratis que hayas activado.</li>
+          <li><strong>Catálogo inicial y crecimiento gradual.</strong> Puedes comenzar publicando hasta cinco productos. El acceso a mayores privilegios dependerá del uso y cumplimiento de las condiciones de la plataforma.</li>
+          <li><strong>Gestión desde WhatsApp.</strong> Puedes abrir o cerrar tu local, marcar productos agotados y actualizar precios mediante los comandos disponibles.</li>
+        </ul>
+        <a class="btn-wa wa-link" data-msg="Hola, quiero participar con mi negocio en Mandaditos Manzanilla" href="#" aria-label="Contactar por WhatsApp para participar con mi negocio">
+          <img src="burbuja.png" alt="" /> Quiero participar con mi negocio
+        </a>
+      </section>
+
+      <section class="rol rol-repartidor" aria-labelledby="titulo-repartidor">
+        <div class="rol-cabecera">
+          <div class="rol-arte"><img src="cat-mototaxi.png" alt="" /></div>
+          <div>
+            <span class="etiqueta">Para repartidores</span>
+            <h2 id="titulo-repartidor">Participa a tu disponibilidad</h2>
+          </div>
+        </div>
+        <div class="subtitulo">Tú decides cuándo activar tu disponibilidad.</div>
+        <p>La plataforma conecta solicitudes con repartidores que desean atenderlas. No necesitas mantener un turno fijo: activa tu disponibilidad desde WhatsApp cuando quieras recibir solicitudes y páusala cuando termines.</p>
+        <ul>
+          <li><strong>Revisa las condiciones antes de aceptar.</strong> Podrás consultar el encargo, los límites vigentes y el pago correspondiente. En pedidos que requieren comprar productos, el repartidor adelanta el importe en mostrador y lo recupera al entregar.</li>
+          <li><strong>Esquema de pago claro.</strong> En pasajes de mototaxi conservas el 100% de la tarifa acordada con el pasajero (0% de comisión). En envío urbano de $30, corresponden $23 al repartidor y $7 a la plataforma. En vehículo especial desde $80, corresponden $65 al repartidor, más los adicionales aplicables.</li>
+          <li><strong>La confiabilidad cuenta.</strong> El historial de uso y cumplimiento puede considerarse para determinar el acceso a solicitudes y privilegios disponibles.</li>
+          <li><strong>Inicio gradual.</strong> Al comenzar, los pedidos tendrán límites prudentes. Las posibilidades podrán ampliarse conforme la plataforma reúna experiencia y estadísticas confiables.</li>
+        </ul>
+        <div class="nota-reglas">Comercios y repartidores deberán cumplir las condiciones de participación y coordinarse para resolver situaciones extraordinarias. Mandaditos Manzanilla administra la plataforma, establece criterios de participación y evalúa el desempeño conforme a sus reglas de funcionamiento.</div>
+        <a class="btn-wa wa-link" data-msg="Hola, quiero participar como repartidor en Mandaditos Manzanilla" href="#" aria-label="Contactar por WhatsApp para participar como repartidor">
+          <img src="burbuja.png" alt="" /> Quiero participar como repartidor
+        </a>
+      </section>
+    </div>
+
+    <aside class="nota-inferior">
+      <span class="nota-icono" aria-hidden="true">ℹ</span>
+      <p><strong>Participación por etapas.</strong> La cobertura inicial comienza en la zona urbana de La Manzanilla de la Paz. La ampliación dependerá del crecimiento de la red de comercios y repartidores disponibles. Las solicitudes están sujetas a disponibilidad y a las condiciones vigentes del servicio.</p>
+    </aside>
   </main>
 
   <footer>
-    Mandaditos Manzanilla • Una plaza de <strong>Mandaditos Sierra del Tigre</strong><br />
-    Comenzamos en la zona urbana de La Manzanilla de la Paz. La cobertura podrá ampliarse gradualmente conforme crezca la red de comercios y repartidores.
+    Mandaditos Manzanilla · Una plaza de <strong>Mandaditos Sierra del Tigre</strong>
+    <span class="cobertura">Comenzamos en la zona urbana de La Manzanilla de la Paz. La cobertura podrá ampliarse gradualmente conforme crezca la red de comercios y repartidores.</span>
   </footer>
 
   <script>
-    const TELEFONO_BOT = "15551493645"; // Cambiar por número oficial de México (ej. 521351XXXXXXX) al activar chip nuevo
-    document.querySelectorAll(".wa-link").forEach(el => {
-      el.href = `https://wa.me{TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
+    // Sustituir por el número oficial de WhatsApp cuando se active el chip definitivo.
+    // Formato internacional sin +, espacios ni guiones. Ejemplo para México: 521XXXXXXXXXX.
+    const TELEFONO_BOT = "15551493645";
+
+    document.querySelectorAll(".wa-link").forEach((enlace) => {
+      const mensaje = enlace.dataset.msg || "Hola";
+      enlace.href = `https://wa.me/${TELEFONO_BOT}?text=${encodeURIComponent(mensaje)}`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
     });
   </script>
 </body>
