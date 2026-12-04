@@ -1,26 +1,29 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light" />
-  <link rel="icon" href="logo.png" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fff9ef">
+  <meta name="description" content="Consulta qué negocios están abiertos en La Manzanilla de la Paz y solicita mandados por WhatsApp.">
+  <link rel="icon" href="logo.png">
   <title>Mandaditos Manzanilla | Radar local y pedidos por WhatsApp</title>
   <style>
-
     :root {
       color-scheme: light;
+      --crema: #fff9ef;
+      --crema-profundo: #fff0dc;
       --naranja: #f36b2b;
       --naranja-oscuro: #c94f1b;
       --petroleo: #17666a;
       --petroleo-oscuro: #104c50;
+      --verde: #16a34a;
       --carbon: #18252d;
-      --crema: #fff9ef;
-      --wa-verde: #16a34a;
-      --texto: #18252d;
+      --texto: #202b30;
       --gris: #58656b;
       --borde: #f0e3d2;
-      --blanco: #ffffff;
+      --blanco: #fff;
+      --sombra: 0 5px 15px rgba(24, 37, 45, .07);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,347 +31,624 @@
     body {
       background: var(--crema);
       color: var(--texto);
-      line-height: 1.6;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
-    a { transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
+    a { color: inherit; transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
     a:focus-visible, button:focus-visible, input:focus-visible {
       outline: 3px solid #f8a66f;
       outline-offset: 3px;
     }
+    .contenedor { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 
+    /* Encabezado y marca */
     header {
-      position: relative;
       overflow: hidden;
       background:
-        radial-gradient(circle at 83% 20%, rgba(23,102,106,.10), transparent 27%),
-        linear-gradient(135deg, #fffdf8 0%, var(--crema) 70%, #fff0dc 100%);
+        radial-gradient(circle at 87% 24%, rgba(23,102,106,.10), transparent 25%),
+        linear-gradient(135deg, #fffdf8 0%, var(--crema) 68%, #fff1df 100%);
       border-bottom: 1px solid var(--borde);
-      padding: 1.2rem max(1.1rem, calc((100% - 1120px) / 2)) 3.2rem;
     }
     .barra-marca {
+      min-height: 104px;
       display: flex;
       align-items: center;
-      gap: .8rem;
-      max-width: 1120px;
-      margin: 0 auto 2.5rem;
+      gap: 15px;
+      padding-block: 16px;
+      border-bottom: 1px solid rgba(240,227,210,.55);
     }
-    .logo-icono {
-      width: 58px; height: 58px; border-radius: 17px; object-fit: contain;
-      padding: 3px; display: grid; place-items: center; background: #fff; border: 1px solid var(--borde);
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      text-decoration: none;
     }
-    .logo-marca-grafica { background: var(--naranja); color: #fff; font-size: 2.6rem; font-weight: 800; line-height: 1; border: 0; }
-    .marca-texto { font-size: 1.12rem; font-weight: 850; line-height: 1.08; letter-spacing: -.04em; }
+    .logo {
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      object-fit: contain;
+      border-radius: 15px;
+    }
+    .logo-fallback {
+      display: none;
+      width: 62px;
+      height: 62px;
+      flex: 0 0 62px;
+      border-radius: 17px 17px 17px 5px;
+      background: var(--naranja);
+      color: white;
+      place-items: center;
+      font-size: 39px;
+      font-weight: 800;
+    }
+    .marca-texto {
+      color: var(--carbon);
+      font-size: clamp(1.2rem, 2.3vw, 1.75rem);
+      font-weight: 850;
+      line-height: 1.02;
+      letter-spacing: -.045em;
+    }
     .marca-texto span { display: block; }
+    .separador-marca { width: 2px; height: 48px; background: var(--carbon); margin-inline: 12px 8px; }
     .tag-local {
-      display: inline-flex; align-items: center; gap: .35rem;
-      background: #fff0e5; color: var(--naranja-oscuro); border: 1px solid #ffd3b7;
-      padding: .42rem .8rem; border-radius: 999px; font-size: .76rem;
-      font-weight: 800; letter-spacing: .04em; margin-left: .55rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      background: var(--naranja);
+      color: white;
+      padding: 10px 16px;
+      font-size: .88rem;
+      font-weight: 850;
+      letter-spacing: .025em;
+      white-space: nowrap;
     }
+    .tag-local .fuego { font-size: 1.05rem; }
+
     .hero {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
-      gap: 2rem; align-items: center; max-width: 1120px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 26px;
+      align-items: center;
+      padding-block: 36px 42px;
     }
-    .hero-copy { position: relative; z-index: 1; }
-    header h1 {
-      max-width: 650px; font-size: clamp(2.6rem, 5vw, 4.5rem);
-      line-height: .99; letter-spacing: -.065em; margin: 0 0 1.1rem; color: var(--carbon);
+    .hero-copy { position: relative; z-index: 2; padding-block: 8px; }
+    h1 {
+      max-width: 600px;
+      color: var(--carbon);
+      font-size: clamp(2.7rem, 5.1vw, 4rem);
+      line-height: .99;
+      letter-spacing: -.065em;
+      margin-bottom: 17px;
     }
-    header h1 .acento { color: var(--naranja); }
-    header p { max-width: 560px; font-size: clamp(1.03rem, 1.7vw, 1.2rem); color: #435159; margin: 0 0 1.35rem; }
+    h1 .acento { display: block; color: var(--naranja); }
+    .hero-copy > p {
+      max-width: 500px;
+      color: #27343a;
+      font-size: clamp(1.08rem, 1.7vw, 1.28rem);
+      line-height: 1.35;
+      margin-bottom: 22px;
+    }
     .btn-wa {
-      display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
-      background: var(--wa-verde); color: #fff; font-weight: 800; text-decoration: none;
-      padding: .95rem 1.35rem; border-radius: 14px; box-shadow: 0 7px 0 rgba(15,111,53,.12);
-      font-size: 1rem; min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 58px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--verde);
+      color: white;
+      text-decoration: none;
+      font-size: 1.08rem;
+      font-weight: 850;
+      box-shadow: 0 5px 0 rgba(15,111,53,.11);
     }
-    .btn-wa:hover { background: #12833d; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(22,163,74,.18); }
-    .sub-cta { display: block; color: var(--gris); font-size: .85rem; margin-top: .8rem; }
+    .btn-wa:hover { background: #12833d; transform: translateY(-2px); box-shadow: 0 9px 18px rgba(22,163,74,.18); }
+    .wa-icon { width: 30px; height: 30px; flex: 0 0 30px; }
+    .sub-cta { display: block; margin-top: 13px; color: #252e32; font-size: .96rem; }
+
+    /* Ilustración local dibujada en SVG, sin imágenes externas */
     .hero-visual {
-      min-height: 310px; position: relative; display: grid; place-items: center;
-      border-radius: 34px; background: linear-gradient(145deg, #e5f2ed, #f9e7cd);
-      border: 1px solid rgba(23,102,106,.10); overflow: hidden;
+      min-height: 330px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,249,239,.2), rgba(250,224,190,.18));
     }
-    .mapa-fondo {
-      position: absolute; inset: 0; opacity: .45;
-      background-image: linear-gradient(28deg, transparent 46%, #fff 47%, #fff 50%, transparent 51%),
-                        linear-gradient(145deg, transparent 43%, #fff 44%, #fff 47%, transparent 48%),
-                        linear-gradient(90deg, transparent 48%, rgba(255,255,255,.8) 49%, rgba(255,255,255,.8) 52%, transparent 53%);
-      background-size: 150px 120px, 180px 150px, 110px 100px;
+    .hero-visual svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .visual-nota {
+      position: absolute;
+      z-index: 3;
+      left: 5%;
+      bottom: 6%;
+      max-width: 190px;
+      padding: 10px 13px;
+      border: 1px solid rgba(240,227,210,.8);
+      border-radius: 14px;
+      background: rgba(255,255,255,.94);
+      color: var(--petroleo-oscuro);
+      box-shadow: var(--sombra);
+      font-size: .82rem;
+      font-weight: 750;
     }
-    .pin-radar {
-      position: absolute; top: 16%; right: 19%; width: 72px; height: 72px;
-      display: grid; place-items: center; color: white; background: var(--naranja);
-      border-radius: 50% 50% 50% 12%; transform: rotate(-45deg);
-      box-shadow: 0 12px 25px rgba(201,79,27,.25); font-size: 1.7rem;
+
+    main { padding-block: 4px 42px; }
+    .seccion { margin-top: 4px; }
+    .titulo-seccion {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 17px 0 18px;
+      color: var(--carbon);
+      text-align: center;
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: -.045em;
+      font-weight: 850;
     }
-    .pin-radar span { transform: rotate(45deg); }
-    .tienda {
-      position: relative; z-index: 1; width: 59%; max-width: 290px; margin: 3.5rem 0 0 3rem;
-      padding: 1.2rem 1rem 1rem; border-radius: 16px 16px 12px 12px;
-      background: #fffdf8; border: 2px solid #e9c9a5; box-shadow: 0 16px 30px rgba(24,37,45,.12);
+    .titulo-seccion::before, .titulo-seccion::after {
+      content: "";
+      height: 2px;
+      flex: 1;
+      max-width: 260px;
+      background: var(--naranja);
+    }
+    .subtitulo-seccion {
+      max-width: 760px;
+      margin: -6px auto 19px;
+      color: var(--gris);
+      text-align: center;
+      font-size: .96rem;
+    }
+
+    .categorias {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .categoria {
+      min-height: 178px;
+      padding: 15px 12px 17px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      text-decoration: none;
+      background: rgba(255,255,255,.94);
+      border: 1px solid var(--borde);
+      border-radius: 21px;
+      box-shadow: var(--sombra);
+    }
+    .categoria:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(24,37,45,.10); }
+    .categoria-icono { display: grid; place-items: center; height: 76px; font-size: 3.4rem; line-height: 1; }
+    .categoria h3 { max-width: 180px; color: var(--carbon); font-size: 1.08rem; line-height: 1.15; letter-spacing: -.025em; }
+    .categoria small { color: var(--petroleo); font-size: .78rem; font-weight: 750; }
+
+    .pasos {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .paso {
+      position: relative;
+      padding: 10px 12px 14px;
+      text-align: center;
+      min-width: 0;
+    }
+    .paso-num {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: var(--naranja);
+      color: white;
+      font-weight: 850;
+      box-shadow: 0 3px 0 rgba(201,79,27,.12);
+    }
+    .paso-icono {
+      display: grid;
+      place-items: center;
+      min-height: 63px;
+      margin-bottom: 7px;
+      font-size: 2.9rem;
+    }
+    .paso h3 { color: var(--carbon); font-size: 1rem; line-height: 1.22; letter-spacing: -.02em; }
+    .paso p { margin-top: 6px; color: var(--gris); font-size: .85rem; line-height: 1.35; }
+    .nota-habito {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border: 1px solid #f8d3ae;
+      border-radius: 14px;
+      background: #fff0dc;
+      color: #87401d;
+      font-size: .92rem;
+    }
+
+    .bloques-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 25px;
+      align-items: stretch;
+    }
+    .precios {
+      padding: 19px 21px 16px;
+      border-radius: 20px;
+      background: var(--petroleo-oscuro);
+      color: white;
+      box-shadow: var(--sombra);
+    }
+    .precios h2 { margin-bottom: 14px; color: white; font-size: 1.48rem; letter-spacing: -.04em; }
+    .precios-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .precio-item { min-width: 0; }
+    .precio-item + .precio-item { border-left: 2px solid rgba(255,255,255,.7); padding-left: 16px; }
+    .precio-cabecera { display: flex; align-items: center; gap: 9px; min-height: 48px; }
+    .precio-emoji { font-size: 2rem; line-height: 1; }
+    .precio-nombre { font-size: .88rem; line-height: 1.22; color: #f4fffd; }
+    .precio-cantidad { display: block; margin-top: 5px; font-size: clamp(1.7rem, 3vw, 2.15rem); line-height: 1.1; letter-spacing: -.05em; font-weight: 900; }
+    .precio-nota { margin-top: 13px; text-align: center; font-size: .86rem; line-height: 1.35; color: #f8fffc; }
+    .precio-nota strong { color: #ffe04f; }
+
+    .rastreo-box {
+      padding: 20px 21px;
+      border: 1px solid #f3d2ad;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fff0dc, #ffe6c7);
+      box-shadow: var(--sombra);
+    }
+    .rastreo-titulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .rastreo-box h2 { color: var(--carbon); font-size: 1.48rem; letter-spacing: -.04em; }
+    .rastreo-mapa { font-size: 2.6rem; }
+    .rastreo-box > p { margin-top: 8px; color: #4b3527; font-size: .92rem; }
+    .rastreo-form { display: flex; gap: 9px; margin-top: 13px; }
+    .rastreo-form input {
+      min-width: 0;
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid #d9c4ad;
+      border-radius: 12px;
+      background: white;
+      color: var(--carbon);
+      font: inherit;
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+    .rastreo-form button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--naranja);
+      color: white;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+    }
+    .rastreo-form button:hover { background: var(--naranja-oscuro); }
+
+    .disponibilidad {
+      margin-top: 17px;
+      padding: 14px 17px;
+      border: 1px solid var(--borde);
+      border-radius: 15px;
+      background: rgba(255,255,255,.72);
+      color: #44403c;
+      font-size: .9rem;
+    }
+    .disponibilidad p + p { margin-top: 9px; padding-top: 9px; border-top: 1px solid #f2d8bc; color: var(--gris); font-size: .84rem; }
+
+    .cierre-final {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 25px;
+      padding: 19px 22px;
+      border: 1px solid var(--borde);
+      border-radius: 20px;
+      background: rgba(255,255,255,.95);
+      box-shadow: var(--sombra);
       text-align: center;
     }
-    .tienda-techo { height: 15px; margin: -1.2rem -1rem 1rem; border-radius: 14px 14px 0 0; background: var(--naranja); }
-    .tienda-ventana { display: inline-block; width: 43px; height: 38px; margin: 0 .3rem; border: 4px solid #d8e9e6; border-radius: 6px; background: #9bcac5; }
-    .tienda-puerta { display: inline-block; width: 25px; height: 48px; margin: 0 .3rem; vertical-align: bottom; border-radius: 5px 5px 0 0; background: #d5a16f; }
-    .tienda-nombre { display: block; margin-top: .7rem; font-size: .95rem; font-weight: 850; color: var(--petroleo-oscuro); }
-    .burbuja-info {
-      position: absolute; left: 4%; bottom: 7%; max-width: 155px; padding: .7rem .8rem; z-index: 2;
-      border-radius: 15px; background: #fff; color: var(--petroleo-oscuro);
-      box-shadow: 0 8px 24px rgba(24,37,45,.10); font-size: .86rem; font-weight: 750;
-    }
+    .cierre-icono { font-size: 3.4rem; }
+    .cierre-final h2 { color: var(--carbon); font-size: 1.35rem; letter-spacing: -.035em; }
+    .cierre-final a:not(.btn-wa) { display: inline-block; margin-top: 5px; color: var(--petroleo); font-weight: 850; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+    footer { padding: 23px 20px; background: #292522; color: #f4eee7; text-align: center; font-size: .87rem; }
+    footer p + p { margin-top: 7px; }
+    footer a { color: #ffd09d; text-underline-offset: 3px; }
 
-    main { max-width: 1120px; margin: 0 auto; padding: 1rem 1.2rem 3.5rem; }
-    h2 { font-size: clamp(1.45rem, 2.7vw, 2rem); letter-spacing: -.04em; margin: 2.3rem 0 .45rem; color: var(--carbon); }
-    .subtitulo-sec { font-size: .98rem; color: var(--gris); margin-bottom: 1rem; max-width: 720px; }
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
-    .card {
-      background: var(--blanco); border-radius: 20px; padding: 1.25rem;
-      box-shadow: 0 5px 18px rgba(24,37,45,.045); border: 1px solid var(--borde);
+    @media (max-width: 800px) {
+      .contenedor { width: min(100% - 32px, 680px); }
+      .barra-marca { min-height: 88px; gap: 9px; }
+      .logo, .logo-fallback { width: 52px; height: 52px; flex-basis: 52px; }
+      .marca { gap: 9px; }
+      .separador-marca { margin-inline: 4px; height: 40px; }
+      .tag-local { padding: 8px 11px; font-size: .76rem; }
+      .hero { grid-template-columns: 1fr; gap: 12px; padding-block: 30px 28px; }
+      .hero-copy { max-width: 600px; }
+      .hero-visual { min-height: 310px; }
+      .categorias { gap: 11px; }
+      .categoria { min-height: 160px; }
+      .bloques-info { gap: 13px; }
+      .precios, .rastreo-box { padding: 17px; }
     }
-    .card h3 { font-size: 1.02rem; line-height: 1.35; margin-bottom: .5rem; color: var(--carbon); }
-    .card p { font-size: .91rem; color: var(--gris); margin-bottom: 1rem; }
-    .btn-mini {
-      display: inline-flex; align-items: center; gap: .25rem; background: #e8f5f1;
-      color: var(--petroleo-oscuro); font-weight: 800; font-size: .86rem;
-      padding: .55rem .8rem; border-radius: 10px; text-decoration: none; border: 1px solid #c9e5de;
-    }
-    .btn-mini:hover { background: #d7eee7; transform: translateY(-1px); }
-    .pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: .8rem; }
-    .paso { background: #fff; border-radius: 17px; padding: 1rem; border: 1px solid var(--borde); }
-    .paso-num { display: inline-grid; place-items: center; width: 32px; height: 32px; background: var(--naranja); color: #fff; font-weight: 850; font-size: .82rem; border-radius: 11px; margin-bottom: .65rem; }
-    .paso h4 { font-size: .98rem; line-height: 1.3; margin-bottom: .35rem; color: var(--carbon); }
-    .paso p { font-size: .86rem; color: var(--gris); }
-    .nota-habito { background: #fff0dc; border-radius: 14px; padding: .9rem 1.1rem; font-size: .92rem; color: #87401d; margin-top: .9rem; border: 1px solid #f8d3ae; }
-    .caja-blanca { background: #fff; border-radius: 17px; padding: 1.25rem; border: 1px solid var(--borde); box-shadow: 0 5px 18px rgba(24,37,45,.04); margin-top: .6rem; }
-    .caja-blanca li { margin-left: 1.25rem; margin-bottom: .55rem; font-size: .94rem; padding-left: .2rem; }
-    .caja-blanca li::marker { color: var(--naranja); }
-    .caja-comercio { background: var(--petroleo-oscuro); color: #f8fffc; border-radius: 20px; padding: 1.4rem; margin-top: 1.8rem; }
-    .caja-comercio h3 { color: #ffd09d; font-size: 1.18rem; margin-bottom: .5rem; }
-    .caja-comercio p { font-size: .92rem; opacity: .94; margin-bottom: .9rem; }
-    .rastreo-box { background: #ffefd9; border: 1px solid #f3d2ad; border-radius: 20px; padding: 1.25rem; margin-top: 1.6rem; }
-    .rastreo-box h3 { color: var(--carbon); font-size: 1.2rem; }
-    .rastreo-form { display: flex; gap: .6rem; margin-top: .8rem; }
-    .rastreo-form input { min-width: 0; flex: 1; padding: .8rem .9rem; border-radius: 11px; border: 1px solid #d9c4ad; font-size: 1rem; text-transform: uppercase; background: #fff; color: var(--carbon); }
-    .rastreo-form button { background: var(--naranja); color: #fff; border: none; padding: .75rem 1.1rem; border-radius: 11px; font-weight: 850; cursor: pointer; }
-    .rastreo-form button:hover { background: var(--naranja-oscuro); }
-    .cierre-final { text-align: center; background: #fff; border-radius: 22px; padding: 1.7rem 1.2rem; margin-top: 1.8rem; border: 1px solid var(--borde); box-shadow: 0 5px 20px rgba(24,37,45,.04); }
-    .cierre-final h3 { font-size: 1.25rem; color: var(--carbon); margin-bottom: .4rem; }
-    .cierre-final p { font-size: .94rem; color: var(--gris); margin-bottom: 1rem; }
-    .cierre-final a:not(.btn-wa) { color: var(--petroleo); font-weight: 800; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-    footer { text-align: center; font-size: .85rem; color: #e6eeec; padding: 1.8rem 1rem; background: var(--carbon); }
-    footer a { color: #ffd09d !important; }
-
-    @media (max-width: 850px) {
-      header { padding: 1rem 1rem 2.3rem; }
-      .barra-marca { margin-bottom: 1.8rem; flex-wrap: wrap; }
-      .hero { grid-template-columns: 1fr; gap: 1.5rem; }
-      .hero-visual { min-height: 260px; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      main { padding-inline: 1rem; }
-    }
-    @media (max-width: 480px) {
-      .logo-icono { width: 48px; height: 48px; border-radius: 14px; }
-      .logo-marca-grafica { font-size: 2.15rem; }
-      .marca-texto { font-size: 1rem; }
-      .tag-local { margin-left: 0; font-size: .7rem; }
-      header h1 { font-size: 2.65rem; }
-      .hero-visual { min-height: 230px; border-radius: 24px; }
-      .tienda { width: 65%; margin-top: 3rem; }
-      .burbuja-info { left: 4%; bottom: 5%; max-width: 145px; font-size: .78rem; }
-      .grid { grid-template-columns: 1fr; }
-      .card { padding: 1.1rem; }
-      .pasos { grid-template-columns: 1fr 1fr; gap: .6rem; }
-      .paso { padding: .85rem; }
+    @media (max-width: 540px) {
+      .contenedor { width: calc(100% - 28px); }
+      .barra-marca { flex-wrap: wrap; padding-block: 13px; }
+      .logo, .logo-fallback { width: 45px; height: 45px; flex-basis: 45px; }
+      .marca-texto { font-size: 1.1rem; }
+      .separador-marca { height: 34px; margin-inline: 2px; }
+      .tag-local { margin-left: auto; padding: 8px 10px; font-size: .68rem; }
+      .hero { padding-top: 25px; }
+      h1 { font-size: clamp(2.55rem, 12vw, 3.35rem); }
+      .hero-copy > p { font-size: 1.04rem; }
+      .btn-wa { width: 100%; font-size: 1rem; padding-inline: 14px; }
+      .sub-cta { font-size: .82rem; }
+      .hero-visual { min-height: 250px; margin-inline: -2px; }
+      .visual-nota { max-width: 155px; font-size: .73rem; }
+      .titulo-seccion { gap: 10px; font-size: 1.45rem; margin-top: 21px; }
+      .titulo-seccion::before, .titulo-seccion::after { min-width: 12px; }
+      .subtitulo-seccion { font-size: .88rem; }
+      .categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .categoria { min-height: 145px; padding: 12px 8px; border-radius: 17px; }
+      .categoria-icono { height: 62px; font-size: 2.8rem; }
+      .categoria h3 { font-size: .98rem; }
+      .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .paso { padding: 8px 5px 12px; }
+      .paso p { font-size: .8rem; }
+      .bloques-info { grid-template-columns: 1fr; margin-top: 20px; }
+      .precios h2, .rastreo-box h2 { font-size: 1.35rem; }
+      .precio-cantidad { font-size: 1.85rem; }
+      .precio-nombre { font-size: .82rem; }
       .rastreo-form { flex-direction: column; }
       .rastreo-form button { min-height: 46px; }
-      .btn-wa { width: 100%; text-align: center; }
+      .cierre-final { flex-direction: column; gap: 4px; padding: 18px 14px; }
+      .cierre-icono { font-size: 2.7rem; }
+      .cierre-final h2 { font-size: 1.2rem; }
     }
-
-/* Corrección: forzar la paleta clara de Mandaditos */
-html,
-body {
-  background: #fff9ef !important;
-  background-color: #fff9ef !important;
-  color: #18252d !important;
-  color-scheme: light;
-}
-
-header {
-  background: linear-gradient(
-    135deg,
-    #fffdf8 0%,
-    #fff9ef 70%,
-    #fff0dc 100%
-  ) !important;
-}
-
-main {
-  background: #fff9ef !important;
-}
-
-.card,
-.paso,
-.caja-blanca,
-.cierre-final {
-  background-color: #ffffff !important;
-  color: #18252d !important;
-}
-
-.hero-visual {
-  background: linear-gradient(
-    145deg,
-    #e5f2ed,
-    #f9e7cd
-  ) !important;
-}
-
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
   </style>
 </head>
-
 <body>
   <header>
-    <div class="barra-marca">
-      <div class="logo-icono logo-marca-grafica" role="img" aria-label="Símbolo de Mandaditos Manzanilla">⌖</div>
-      <div class="marca-texto"><span>Mandaditos</span><span>Manzanilla</span></div>
-      <span class="tag-local">● RADAR LOCAL</span>
-    </div>
-    <div class="hero">
-      <div class="hero-copy">
-        <h1>Lo que necesitas,<br /><span class="acento">más cerca.</span></h1>
-        <p>¿Qué está abierto hoy en La Manzanilla de la Paz? Consulta los negocios abiertos en este momento. ¿No quieres salir de casa? Descubre su menú disponible y pide directo por WhatsApp.</p>
-        <a id="cta-principal" class="btn-wa" href="#">💬 Consultar qué está abierto</a>
-        <span class="sub-cta">Sin descargar aplicaciones • Pagas en efectivo al recibir</span>
+    <div class="contenedor">
+      <div class="barra-marca">
+        <a class="marca" href="./" aria-label="Mandaditos Manzanilla, inicio">
+          <img class="logo" src="logo.png" alt="" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='grid'">
+          <span class="logo-fallback" id="logo-fallback" aria-hidden="true">⌖</span>
+          <span class="marca-texto"><span>Mandaditos</span><span>Manzanilla</span></span>
+        </a>
+        <span class="separador-marca" aria-hidden="true"></span>
+        <span class="tag-local"><span class="fuego" aria-hidden="true">♨</span> RADAR LOCAL</span>
       </div>
-      <div class="hero-visual" aria-label="Ilustración de un comercio local conectado al radar">
-        <div class="mapa-fondo"></div>
-        <div class="pin-radar"><span>●</span></div>
-        <div class="tienda">
-          <div class="tienda-techo"></div>
-          <span class="tienda-puerta"></span><span class="tienda-ventana"></span><span class="tienda-ventana"></span>
-          <span class="tienda-nombre">Comercios del pueblo</span>
+
+      <section class="hero" aria-labelledby="titulo-principal">
+        <div class="hero-copy">
+          <h1 id="titulo-principal">Lo que necesitas,<span class="acento">más cerca.</span></h1>
+          <p>Consulta qué negocios están abiertos en el pueblo y pide por WhatsApp, sin instalar otra aplicación.</p>
+          <a id="cta-principal" class="btn-wa" href="#" aria-label="Consultar qué está abierto por WhatsApp">
+            <svg class="wa-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="currentColor" d="M16 2.2A13.1 13.1 0 0 0 4.7 22l-1.8 6.5 6.7-1.8A13.1 13.1 0 1 0 16 2.2Zm0 23.8a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26Zm5.9-8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-2.6-1.6 9.5 9.5 0 0 1-1.8-2.2c-.2-.4 0-.5.2-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4 2.4 3.7 5.8 5.1c.8.3 1.4.5 1.9.6.8.3 1.6.2 2.2.1.7-.1 1.8-.7 2-1.4.2-.7.2-1.3.1-1.4s-.3-.2-.6-.4Z"/>
+            </svg>
+            Consultar qué está abierto
+          </a>
+          <span class="sub-cta">Sin descargar aplicaciones · Pagas en efectivo al recibir</span>
         </div>
-        <div class="burbuja-info">📍 Tu pueblo, sus negocios y tus mandados, conectados.</div>
-      </div>
+
+        <div class="hero-visual" role="img" aria-label="Ilustración de negocios locales conectados por un radar">
+          <svg viewBox="0 0 560 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <linearGradient id="cielo" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff9ef"/>
+                <stop offset="1" stop-color="#f6dfbd"/>
+              </linearGradient>
+              <linearGradient id="bolsa" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff8b35"/>
+                <stop offset="1" stop-color="#e85d13"/>
+              </linearGradient>
+            </defs>
+            <circle cx="468" cy="64" r="68" fill="#d7ece8" opacity=".8"/>
+            <path d="M410 75 Q435 28 458 62 Q478 23 504 69 Q529 66 539 87 L408 87Z" fill="#fff" opacity=".95"/>
+            <path d="M15 285 C90 260 135 280 205 260 S360 273 550 246 L560 360 L0 360Z" fill="#f4e2c8"/>
+            <path d="M25 235 L95 195 L155 235 L218 200 L280 238 L343 204 L420 239 L505 205" fill="none" stroke="#fff" stroke-width="7" opacity=".7"/>
+            <path d="M40 155 Q130 88 230 145 T420 130" fill="none" stroke="#fff" stroke-width="6" opacity=".65"/>
+            <path d="M285 80 A92 92 0 0 1 469 80" fill="none" stroke="#f5cfa7" stroke-width="2" opacity=".9"/>
+            <path d="M302 91 A75 75 0 0 1 452 91" fill="none" stroke="#f5cfa7" stroke-width="2" opacity=".8"/>
+            <path d="M320 102 A57 57 0 0 1 434 102" fill="none" stroke="#f5cfa7" stroke-width="2" opacity=".7"/>
+            <!-- Árbol -->
+            <path d="M465 234 L465 166" stroke="#805d3d" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="443" cy="151" r="35" fill="#4e9c42"/>
+            <circle cx="477" cy="137" r="39" fill="#65ad45"/>
+            <circle cx="502" cy="161" r="32" fill="#398c3d"/>
+            <circle cx="462" cy="175" r="31" fill="#4b9b42"/>
+            <path d="M465 201 L444 182 M466 190 L490 169" stroke="#805d3d" stroke-width="5" stroke-linecap="round"/>
+            <!-- Comercio 1 -->
+            <ellipse cx="157" cy="288" rx="110" ry="12" fill="#9b8d79" opacity=".22"/>
+            <rect x="64" y="190" width="183" height="94" rx="3" fill="#f5d6a9"/>
+            <rect x="77" y="205" width="53" height="79" fill="#d4a06f"/>
+            <rect x="85" y="214" width="37" height="44" fill="#73543f"/>
+            <circle cx="115" cy="262" r="2.5" fill="#f8e8c8"/>
+            <rect x="144" y="211" width="82" height="51" rx="3" fill="#4a9fa9" stroke="#fff0d6" stroke-width="5"/>
+            <path d="M184 214 L184 259" stroke="#b8e5e4" stroke-width="3" opacity=".7"/>
+            <rect x="54" y="180" width="204" height="18" rx="2" fill="#b94a2b"/>
+            <path d="M54 180 H258 L247 204 H65Z" fill="#f5f1dc"/>
+            <path d="M68 182 L91 182 L89 201 L65 201Z M113 182 L136 182 L136 201 L111 201Z M158 182 L181 182 L183 201 L158 201Z M203 182 L226 182 L230 201 L205 201Z" fill="#ef6840"/>
+            <path d="M65 201 Q77 220 89 201 Q101 220 113 201 Q125 220 137 201 Q149 220 161 201 Q173 220 185 201 Q197 220 209 201 Q221 220 233 201 Q245 220 257 201" fill="#fff4df"/>
+            <!-- Comercio 2 -->
+            <ellipse cx="354" cy="291" rx="85" ry="10" fill="#9b8d79" opacity=".2"/>
+            <rect x="286" y="207" width="137" height="76" rx="3" fill="#f3d9b3"/>
+            <rect x="301" y="225" width="37" height="42" fill="#795c45"/>
+            <rect x="350" y="224" width="54" height="42" rx="2" fill="#65b7bb" stroke="#fff0d6" stroke-width="4"/>
+            <rect x="278" y="198" width="153" height="13" rx="2" fill="#8b8174"/>
+            <rect x="286" y="211" width="137" height="9" fill="#f3d9b3"/>
+            <path d="M281 211 H428 L420 235 H289Z" fill="#147b7b"/>
+            <path d="M289 212 L310 212 L309 234 L286 234Z M331 212 L352 212 L353 234 L331 234Z M373 212 L394 212 L397 234 L375 234Z M414 212 L428 212 L420 234 L416 234Z" fill="#2caaa3"/>
+            <!-- Pin -->
+            <path d="M334 31 C313 31 297 47 297 67 C297 92 334 127 334 127 S371 92 371 67 C371 47 355 31 334 31Z" fill="#f36b2b"/>
+            <circle cx="334" cy="66" r="14" fill="#fffdf8"/>
+            <!-- Bolsa de mandaditos -->
+            <ellipse cx="486" cy="310" rx="65" ry="10" fill="#9b8d79" opacity=".28"/>
+            <path d="M445 239 Q446 224 461 224 H507 Q521 224 523 239 L535 300 Q536 312 523 314 H441 Q429 312 432 300Z" fill="url(#bolsa)"/>
+            <path d="M458 233 C458 203 509 203 509 233" fill="none" stroke="#263238" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="484" cy="267" r="17" fill="#fff9ef"/>
+            <path d="M477 266 Q484 253 491 266 Q489 275 484 278 Q479 275 477 266Z" fill="#f36b2b"/>
+            <path d="M477 280 Q484 274 491 280" fill="none" stroke="#f36b2b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M523 222 L532 207 M536 230 L549 224" stroke="#f36b2b" stroke-width="4" stroke-linecap="round"/>
+            <!-- Macetas -->
+            <path d="M30 276 H54 L50 294 H35Z" fill="#d98545"/>
+            <path d="M42 276 Q26 260 31 249 Q43 254 42 276 M43 275 Q48 250 61 250 Q63 264 43 275" fill="#5d9d49"/>
+          </svg>
+          <div class="visual-nota">📍 Tu pueblo, sus negocios y tus mandados, conectados.</div>
+        </div>
+      </section>
     </div>
   </header>
 
-  <main>
-    <h2>¿Qué puedes hacer con Mandaditos Manzanilla?</h2>
-    <p class="subtitulo-sec">Encuentra negocios abiertos, explora sus productos y solicita mandados o traslados desde un mismo contacto.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>🌮 1. Comida, fondas, tacos y puestos</h3>
-        <p>Olvídate de dar vueltas viendo qué abrió. Consulta qué cocinas están abiertas, entra a su menú y pide a domicilio.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Ver comida abierta →</a>
+  <main class="contenedor">
+    <section class="seccion" aria-labelledby="titulo-categorias">
+      <h2 class="titulo-seccion" id="titulo-categorias">¿Qué puedes hacer?</h2>
+      <p class="subtitulo-seccion">Consulta negocios abiertos, explora productos y solicita mandados desde un mismo contacto.</p>
+      <div class="categorias">
+        <a class="categoria wa-link" data-msg="Hola" href="#">
+          <span class="categoria-icono" aria-hidden="true">🌮</span>
+          <h3>Comida y<br>antojos</h3>
+          <small>Ver opciones por WhatsApp</small>
+        </a>
+        <a class="categoria wa-link" data-msg="Hola" href="#">
+          <span class="categoria-icono" aria-hidden="true">🥤</span>
+          <h3>Bebidas y<br>botanas</h3>
+          <small>Ver opciones por WhatsApp</small>
+        </a>
+        <a class="categoria wa-link" data-msg="Hola" href="#">
+          <span class="categoria-icono" aria-hidden="true">🧺</span>
+          <h3>Mandaditos<br>del pueblo</h3>
+          <small>Consultar servicio</small>
+        </a>
+        <a class="categoria wa-link" data-msg="Hola" href="#">
+          <span class="categoria-icono" aria-hidden="true">🛵</span>
+          <h3>Mototaxi</h3>
+          <small>Consultar contacto</small>
+        </a>
       </div>
-      <div class="card">
-        <h3>🍻 2. Bebidas, hielo y botanas</h3>
-        <p>¿Te llegó visita de sorpresa o vas a reunión? Encuentra tiendas y depósitos abiertos y recíbelo directo en tu casa o cabaña.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Ver bebidas y botanas →</a>
-      </div>
-      <div class="card">
-        <h3>📦 3. Mandaditos del pueblo</h3>
-        <p>Si no tienes vehículo o estás ocupado, solicita tu mandado y confirma la disponibilidad y el costo del servicio por WhatsApp.</p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Pedir un mandadito →</a>
-      </div>
-      <div class="card">
-        <h3>🚕 4. Mototaxi a tu puerta</h3>
-        <p>¿Necesitas trasladarte? Encuentra y contacta mototaxis disponibles desde Mandaditos Manzanilla. Solicita el contacto del conductor y acuerda directamente con él los detalles, el costo y las condiciones de tu viaje.<br /><br /><span style="font-size:0.84rem;color:#57534e;">Mandaditos facilita el contacto como beneficio de su plataforma, sin cobrar comisión por estos viajes.</span></p>
-        <a class="btn-mini wa-link" data-msg="Hola" href="#">Contactar mototaxi →</a>
-      </div>
-    </div>
+    </section>
 
-    <h2>Así funciona el radar</h2>
-    <div class="pasos">
-      <div class="paso">
-        <span class="paso-num">Paso 1</span>
-        <h4>Consulta lo abierto</h4>
-        <p>Escribe <strong>Hola</strong> en WhatsApp, elige una categoría y mira qué locales están abiertos ahorita.</p>
+    <section class="seccion" aria-labelledby="titulo-pasos">
+      <h2 class="titulo-seccion" id="titulo-pasos">Así funciona</h2>
+      <div class="pasos">
+        <article class="paso">
+          <span class="paso-num">1</span>
+          <span class="paso-icono" aria-hidden="true">🟢</span>
+          <h3>Escribe “Hola”<br>en WhatsApp</h3>
+          <p>Inicia la conversación con Mandaditos.</p>
+        </article>
+        <article class="paso">
+          <span class="paso-num">2</span>
+          <span class="paso-icono" aria-hidden="true">🏪</span>
+          <h3>Elige la categoría<br>o negocio abierto</h3>
+          <p>Consulta qué establecimientos están disponibles.</p>
+        </article>
+        <article class="paso">
+          <span class="paso-num">3</span>
+          <span class="paso-icono" aria-hidden="true">📋</span>
+          <h3>Selecciona tus<br>productos</h3>
+          <p>Comparte tu ubicación para validar cobertura y revisa el total antes de enviar.</p>
+        </article>
+        <article class="paso">
+          <span class="paso-num">4</span>
+          <span class="paso-icono" aria-hidden="true">✅</span>
+          <h3>Confirma tu pedido</h3>
+          <p>Revisa las condiciones y sigue el estado de tu servicio.</p>
+        </article>
       </div>
-      <div class="paso">
-        <span class="paso-num">Paso 2</span>
-        <h4>Comparte ubicación</h4>
-        <p>Selecciona un local, y envía tu ubicación actual (📎) para validar cobertura y desplegar el menú disponible a domicilio.</p>
+      <div class="nota-habito">💡 <strong>¿Hoy no necesitas pedir nada?</strong> También puedes consultar qué negocios están abiertos aunque no vayas a hacer un pedido. El radar está pensado para acompañarte en tu día a día.</div>
+    </section>
+
+    <section class="bloques-info" aria-label="Precios y rastreo">
+      <div class="precios">
+        <h2>Precios y disponibilidad</h2>
+        <div class="precios-grid">
+          <div class="precio-item">
+            <div class="precio-cabecera">
+              <span class="precio-emoji" aria-hidden="true">🏠</span>
+              <span class="precio-nombre">Zona urbana<br>(hasta 2 km)</span>
+            </div>
+            <strong class="precio-cantidad">$30</strong>
+          </div>
+          <div class="precio-item">
+            <div class="precio-cabecera">
+              <span class="precio-emoji" aria-hidden="true">🚙</span>
+              <span class="precio-nombre">Vehículo especial<br>(cabañas, cerro, etc.)</span>
+            </div>
+            <strong class="precio-cantidad">desde $80</strong>
+          </div>
+        </div>
+        <p class="precio-nota">🎁 En comercios participantes, <strong>¡envío gratis!</strong><br>Consulta condiciones y cobertura.</p>
       </div>
-      <div class="paso">
-        <span class="paso-num">Paso 3</span>
-        <h4>Arma tu pedido</h4>
-        <p>Selecciona por número lo que se te antojó y revisa el total exacto antes de enviar.</p>
+
+      <div class="rastreo-box">
+        <div class="rastreo-titulo">
+          <h2>Rastrea tu pedido</h2>
+          <span class="rastreo-mapa" aria-hidden="true">🗺️📍</span>
+        </div>
+        <p>Ingresa tu folio de pedido para abrir su seguimiento.</p>
+        <form class="rastreo-form" id="rastreo-form">
+          <input id="folio-input" type="text" placeholder="PED-114" aria-label="Folio de pedido, por ejemplo PED-114" required>
+          <button type="submit">Rastrear</button>
+        </form>
       </div>
-      <div class="paso">
-        <span class="paso-num">Paso 4</span>
-        <h4>Confirma y da seguimiento</h4>
-        <p>Conoce el total y las condiciones antes de confirmar, recibe tu aviso de asignación y da seguimiento a tu servicio.</p>
+    </section>
+
+    <section class="disponibilidad" aria-label="Condiciones del servicio">
+      <p>La apertura de los negocios y la disponibilidad de repartidores funcionan de manera independiente. Si no hay unidades activas, puedes seguir consultando qué establecimientos están abiertos. Antes de confirmar una orden, revisa el importe final y las condiciones de entrega.</p>
+      <p><strong>Servicio de contacto para mototaxi:</strong> Mandaditos facilita la comunicación entre usuarios y conductores. El viaje se acuerda y se paga directamente con el conductor. Mandaditos no cobra comisión por estas operaciones ni participa en el cobro del traslado.</p>
+      <p><strong>Tarifas de referencia:</strong> zona urbana hasta 2 km: $30 MXN; +$8 MXN por km adicional en zona plana o carretera. Vehículo especial para cabañas, cerro, brecha o carga pesada: desde $80 MXN; +$15 MXN por km extra, ajustado por distancia y pendiente. Envío gratis sujeto a las condiciones de cada comercio participante.</p>
+    </section>
+
+    <section class="cierre-final" aria-labelledby="titulo-cierre">
+      <span class="cierre-icono" aria-hidden="true">🤝</span>
+      <div>
+        <h2 id="titulo-cierre">¿Tienes un negocio o quieres repartir?</h2>
+        <a href="unete.html">Conoce los detalles</a>
       </div>
-    </div>
-    <div class="nota-habito">
-      💡 <strong>¿Hoy no necesitas pedir nada?</strong> Consulta qué negocios están abiertos en este momento, aunque no vayas a hacer un pedido. El radar está pensado para acompañarte en tu día a día.
-    </div>
-
-    <h2>Tarifas desde $30 MXN</h2>
-    <div class="caja-blanca">
-      <ul>
-        <li><strong>Zona Urbana del Pueblo (hasta 2 km):</strong> $30 MXN de tarifa única en mototaxi (+$8 MXN por km adicional en zona plana o carretera).</li>
-        <li><strong>🎁 Envío gratis en comercios participantes:</strong> Busca la insignia de regalo. Cada comercio establece su propio monto mínimo de compra para obtener el beneficio. Promoción válida dentro de la zona urbana del pueblo.</li>
-        <li><strong>Cabañas, Cerro, Brecha o Carga Pesada:</strong> Desde $80 MXN en vehículo especial (+$15 MXN por km extra, ajustado por distancia y pendiente).</li>
-      </ul>
-    </div>
-
-    <h2>Disponibilidad y entregas</h2>
-    <div class="caja-blanca">
-      <p style="font-size:0.9rem;color:#44403c;margin-bottom:0.65rem;">
-        La apertura de los negocios y el turno de los repartidores funcionan de manera independiente. Si en algún momento no hay unidades activas, <strong>puedes seguir consultando qué establecimientos están abiertos</strong> en el pueblo. Antes de confirmar cualquier orden, siempre conocerás el importe final y tus condiciones de entrega.
-      </p>
-      <p style="font-size:0.86rem;color:#57534e;border-top:1px solid #fed7aa;padding-top:0.6rem;">
-        <strong>Servicio de contacto:</strong> Mandaditos Manzanilla facilita la comunicación entre usuarios y conductores. El viaje se acuerda y se paga directamente con el conductor. Mandaditos no cobra comisión por estas operaciones ni participa en el cobro del traslado.
-      </p>
-    </div>
-
-    <div class="rastreo-box">
-      <h3>📍 ¿Ya viene tu pedido en camino?</h3>
-      <p style="font-size:0.9rem;color:#7c2d12;">Escribe tu folio (ej. <strong>PED-114</strong>) para seguir el mapa en vivo de tu repartidor:</p>
-      <form class="rastreo-form" onsubmit="irRastreo(event)">
-        <input id="folio-input" type="text" placeholder="PED-114" required />
-        <button type="submit">Rastrear</button>
-      </form>
-    </div>
-
-    <div class="cierre-final">
-      <h3>Tu pueblo, sus negocios y tus mandados, en un solo WhatsApp</h3>
-      <p>Guarda Mandaditos Manzanilla en tus contactos y úsalo cuando tengas antojo, visita o necesites resolver un encargo sin salir.</p>
-      <a id="cta-cierre" class="btn-wa" href="#">💬 Abrir Mandaditos por WhatsApp</a>
-      <p style="margin-top:1.1rem;margin-bottom:0;font-size:0.86rem;">
-        <a href="unete.html" style="color:#9a3412;font-weight:700;text-decoration:none;">🏪 ¿Tienes un negocio o deseas participar como repartidor? Conoce los detalles →</a>
-      </p>
-    </div>
+    </section>
   </main>
 
   <footer>
-    Mandaditos Manzanilla • Una plaza de <strong>Mandaditos Sierra del Tigre</strong><br />
-    Comenzamos en la zona urbana de La Manzanilla de la Paz. La cobertura podrá ampliarse gradualmente conforme crezca la red de comercios y repartidores.<br /><br />
-    <a href="unete.html" style="color:#9a3412;font-weight:600;text-decoration:none;">Participar como comercio o repartidor</a>
+    <p>Mandaditos Manzanilla &nbsp;·&nbsp; Una plaza de <strong>Mandaditos Sierra del Tigre</strong></p>
+    <p>Comenzamos en la zona urbana de La Manzanilla de la Paz. La cobertura podrá ampliarse gradualmente conforme crezca la red de comercios y repartidores.</p>
+    <p><a href="unete.html">Participar como comercio o repartidor</a></p>
   </footer>
 
   <script>
-    const TELEFONO_BOT = "15551493645"; // Cambiar por número oficial de México (ej. 521351XXXXXXX) al activar chip nuevo
+    // Sustituir por el número oficial de México cuando se active el chip definitivo.
+    const TELEFONO_BOT = "15551493645";
     const urlHola = `https://wa.me/${TELEFONO_BOT}?text=${encodeURIComponent("Hola")}`;
+
     document.getElementById("cta-principal").href = urlHola;
-    document.getElementById("cta-cierre").href = urlHola;
-    document.querySelectorAll(".wa-link").forEach(el => {
-      el.href = `https://wa.me/${TELEFONO_BOT}?text=${encodeURIComponent(el.dataset.msg || "Hola")}`;
+    document.querySelectorAll(".wa-link").forEach((enlace) => {
+      enlace.href = `https://wa.me/${TELEFONO_BOT}?text=${encodeURIComponent(enlace.dataset.msg || "Hola")}`;
     });
-    function irRastreo(e) {
-      e.preventDefault();
+
+    document.getElementById("rastreo-form").addEventListener("submit", function (evento) {
+      evento.preventDefault();
       const folio = document.getElementById("folio-input").value.trim().toUpperCase();
-      if (folio) window.location.href = `seguir.html?folio=${encodeURIComponent(folio)}`;
-    }
+      if (folio) {
+        window.location.href = `seguir.html?folio=${encodeURIComponent(folio)}`;
+      }
+    });
   </script>
 </body>
-
-
 </html>
