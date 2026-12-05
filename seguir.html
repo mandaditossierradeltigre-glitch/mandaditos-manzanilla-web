@@ -4,32 +4,57 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#fffbeb" />
+  <meta name="description" content="Consulta el estado y la última ubicación reportada de tu pedido de Mandaditos Manzanilla." />
   <link rel="icon" href="logo.png" />
   <title>Rastreo en Vivo | Mandaditos Manzanilla</title>
   <style>
+    :root {
+      color-scheme: light;
+      --crema: #fffbeb;
+      --naranja: #ea580c;
+      --naranja-oscuro: #9a3412;
+      --verde: #16a34a;
+      --carbon: #1c1917;
+      --texto: #292524;
+      --gris: #57534e;
+      --borde: #f3d7b2;
+      --blanco: #fff;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #fffbeb; color: #1c1917; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #1c1917; color: #fffbeb; padding: 0.9rem 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ea580c; }
-    header h1 { font-size: 1.05rem; }
-    .badge { background: #16a34a; color: #fff; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
-    .badge.alerta { background: #ea580c; }
-    #visor-mapa { flex: 1; width: 100%; border: none; background: #e7e5e4; }
-    .barra-info { background: #fff; padding: 0.95rem 1rem; border-top: 1px solid #fed7aa; box-shadow: 0 -4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 0.6rem; }
-    .barra-info p { font-size: 0.9rem; color: #44403c; font-weight: 500; }
-    .btn-maps { display: none; text-align: center; background: #16a34a; color: #fff; text-decoration: none; font-weight: 700; padding: 0.65rem; border-radius: 10px; font-size: 0.9rem; }
+    html, body { min-height: 100%; }
+    body { background: var(--crema); color: var(--texto); display: flex; flex-direction: column; min-height: 100dvh; }
+    header { background: var(--carbon); color: var(--crema); padding: .85rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; border-bottom: 3px solid var(--naranja); }
+    header h1 { font-size: 1.05rem; line-height: 1.25; }
+    .badge { background: var(--verde); color: #fff; padding: .3rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 800; text-align: center; flex: 0 0 auto; }
+    .badge.alerta { background: var(--naranja); }
+    #visor-mapa { flex: 1; width: 100%; min-height: 45vh; border: 0; background: #e7e5e4; }
+    .barra-info { background: #fff; padding: .95rem 1rem; border-top: 1px solid var(--borde); box-shadow: 0 -4px 12px rgba(28,25,23,.06); display: flex; flex-direction: column; gap: .65rem; }
+    .barra-info p { font-size: .92rem; color: #44403c; font-weight: 550; line-height: 1.45; }
+    .ayuda { font-size: .8rem !important; color: var(--gris) !important; font-weight: 400 !important; }
+    .btn-maps { display: none; text-align: center; background: var(--verde); color: #fff; text-decoration: none; font-weight: 800; padding: .75rem; border-radius: 12px; font-size: .92rem; min-height: 46px; }
+    .btn-maps:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+    @media (max-width: 480px) {
+      header { align-items: flex-start; padding: .8rem .85rem; }
+      header h1 { font-size: .98rem; }
+      .badge { max-width: 42%; font-size: .72rem; }
+      #visor-mapa { min-height: 48vh; }
+      .barra-info { padding: .85rem; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>📍 Rastreo de Pedido <span id="titulo-folio"></span></h1>
-    <span id="badge-estatus" class="badge">Conectando...</span>
+    <h1>📍 Rastreo de pedido <span id="titulo-folio"></span></h1>
+    <span id="badge-estatus" class="badge" role="status" aria-live="polite">Conectando...</span>
   </header>
 
-  <iframe id="visor-mapa" title="Mapa en vivo"></iframe>
+  <iframe id="visor-mapa" title="Mapa de seguimiento del pedido" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 
   <div class="barra-info">
-    <p id="texto-detalle">Consultando ubicación en vivo...</p>
-    <a id="link-externo" class="btn-maps" target="_blank" rel="noopener" href="#">🗺️ Abrir ubicación exacta en Google Maps</a>
+    <p id="texto-detalle" aria-live="polite">Consultando ubicación reportada...</p>
+    <p class="ayuda">La ubicación depende de la señal GPS y de la conexión del dispositivo del repartidor. La hora de actualización indica cuándo se recibió el último reporte disponible.</p>
+    <a id="link-externo" class="btn-maps" target="_blank" rel="noopener noreferrer" href="#">🗺️ Abrir ubicación en Google Maps</a>
   </div>
 
   <script>
@@ -42,6 +67,7 @@
     document.getElementById("titulo-folio").textContent = folio ? `(${folio})` : "";
 
     let ultimaUrlMapa = "";
+    let consultaEnCurso = false;
 
     function ponerMensaje(texto, esAlerta = false) {
       const p = document.getElementById("texto-detalle");
@@ -49,7 +75,20 @@
       p.style.color = esAlerta ? "#9a3412" : "#44403c";
     }
 
+    function mostrarMapaInicial() {
+      // Muestra solo la zona general; no coloca un marcador que pueda confundirse con la ubicación real.
+      const delta = 0.025;
+      const bbox = `${(CENTRO_LON - delta).toFixed(5)},${(CENTRO_LAT - delta).toFixed(5)},${(CENTRO_LON + delta).toFixed(5)},${(CENTRO_LAT + delta).toFixed(5)}`;
+      const url = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
+      document.getElementById("visor-mapa").src = url;
+    }
+
+    function coordenadasValidas(lat, lon) {
+      return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+    }
+
     function mostrarMapaEn(lat, lon) {
+      if (!coordenadasValidas(lat, lon)) return false;
       const delta = 0.0045;
       const bbox = `${(lon - delta).toFixed(5)},${(lat - delta).toFixed(5)},${(lon + delta).toFixed(5)},${(lat + delta).toFixed(5)}`;
       const nuevaUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lon.toFixed(5)}`;
@@ -60,25 +99,30 @@
       const btn = document.getElementById("link-externo");
       btn.href = `https://maps.google.com/?q=${lat},${lon}`;
       btn.style.display = "block";
+      return true;
     }
 
-    mostrarMapaEn(CENTRO_LAT, CENTRO_LON);
+    mostrarMapaInicial();
 
     async function actualizarRastreo() {
+      if (consultaEnCurso) return;
       const badge = document.getElementById("badge-estatus");
       if (!folio) {
         badge.textContent = "Sin folio";
         badge.classList.add("alerta");
-        ponerMensaje("Agrega ?folio=PED-114 en el enlace para rastrear tu pedido.", true);
+        ponerMensaje("No se recibió un folio de pedido. Regresa a la página principal e introduce tu folio para consultar el seguimiento.", true);
         return;
       }
 
+      consultaEnCurso = true;
       try {
-        const resp = await fetch(`${API_BASE}${encodeURIComponent(folio)}`);
+        const resp = await fetch(`${API_BASE}${encodeURIComponent(folio)}`, { cache: "no-store" });
         if (!resp.ok) {
-          badge.textContent = "No activo";
+          badge.textContent = resp.status === 404 ? "No activo" : "Sin conexión";
           badge.classList.add("alerta");
-          ponerMensaje(`El folio ${folio} aún no tiene rastreo activo o ya fue entregado.`, true);
+          ponerMensaje(resp.status === 404
+            ? `El folio ${folio} aún no tiene rastreo activo o ya fue entregado.`
+            : "No se pudo consultar el rastreo en este momento. Se volverá a intentar automáticamente.", true);
           return;
         }
 
@@ -86,31 +130,39 @@
         badge.classList.remove("alerta");
         badge.textContent = data.estatus || "En camino";
 
-        if (data.repartidor_lat && data.repartidor_lon) {
-          const lat = parseFloat(data.repartidor_lat);
-          const lon = parseFloat(data.repartidor_lon);
-          mostrarMapaEn(lat, lon);
+        const latRep = Number(data.repartidor_lat);
+        const lonRep = Number(data.repartidor_lon);
+        const tieneCoordenadasRepartidor = data.repartidor_lat !== null && data.repartidor_lat !== undefined && data.repartidor_lat !== "" && data.repartidor_lon !== null && data.repartidor_lon !== undefined && data.repartidor_lon !== "" && coordenadasValidas(latRep, lonRep);
 
-          const seg = typeof data.segundos_atras === "number" ? data.segundos_atras : null;
+        if (tieneCoordenadasRepartidor) {
+          mostrarMapaEn(latRep, lonRep);
+          const seg = typeof data.segundos_atras === "number" && Number.isFinite(data.segundos_atras) ? data.segundos_atras : null;
           if (seg !== null && seg > 45) {
             const mins = Math.floor(seg / 60);
             const tiempoTxt = mins >= 1 ? `hace ${mins} min` : `hace ${seg} seg`;
             badge.classList.add("alerta");
-            ponerMensaje(`⚠️ Última ubicación reportada ${tiempoTxt} (posible pérdida temporal de señal o pantalla bloqueada).`, true);
+            ponerMensaje(`⚠️ Última ubicación reportada ${tiempoTxt}. Puede haber una interrupción temporal de señal o conexión.`, true);
           } else {
-            const frescoTxt = seg !== null ? `hace ${seg} seg` : new Date().toLocaleTimeString();
-            ponerMensaje(`🛵 Repartidor en movimiento • Actualizado ${frescoTxt}`);
+            const frescoTxt = seg !== null ? `hace ${Math.max(0, seg)} seg` : "recibido recientemente";
+            ponerMensaje(`🛵 Ubicación del repartidor • Actualizada ${frescoTxt}`);
           }
-        } else if (data.destino_lat && data.destino_lon) {
-          mostrarMapaEn(parseFloat(data.destino_lat), parseFloat(data.destino_lon));
-          ponerMensaje("⏳ Esperando señal GPS del repartidor • Mostrando zona de entrega");
         } else {
-          ponerMensaje(`⏳ Esperando señal GPS del repartidor • Estatus: ${data.estatus || "Asignado"}`);
+          const latDest = Number(data.destino_lat);
+          const lonDest = Number(data.destino_lon);
+          const tieneDestino = data.destino_lat !== null && data.destino_lat !== undefined && data.destino_lat !== "" && data.destino_lon !== null && data.destino_lon !== undefined && data.destino_lon !== "" && coordenadasValidas(latDest, lonDest);
+          if (tieneDestino) {
+            mostrarMapaEn(latDest, lonDest);
+            ponerMensaje("⏳ Esperando señal GPS del repartidor. El marcador muestra la zona de entrega, no la ubicación actual del repartidor.");
+          } else {
+            ponerMensaje(`⏳ Esperando señal GPS del repartidor • Estatus: ${data.estatus || "Asignado"}`);
+          }
         }
       } catch (err) {
         badge.textContent = "Reconectando";
         badge.classList.add("alerta");
-        ponerMensaje("⚠️ Reconectando señal con el servidor...", true);
+        ponerMensaje("⚠️ No se pudo contactar al servidor de rastreo. Se intentará reconectar automáticamente.", true);
+      } finally {
+        consultaEnCurso = false;
       }
     }
 
@@ -119,3 +171,4 @@
   </script>
 </body>
 </html>
+
