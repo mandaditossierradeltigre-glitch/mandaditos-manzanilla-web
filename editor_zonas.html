@@ -69,6 +69,17 @@
       maxZoom: 17,
       attribution: 'OpenTopoMap (Curvas de Nivel)'
     }).addTo(map);
+    const satLayer = L.tileLayer('https://' + 'server.arcgisonline(punto)com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Satélite Esri'
+    });
+
+    L.control.layers({
+      '🏔️ Curvas de Nivel (Topo)': topoLayer,
+      '🗺️ Calles (OSM)': osmLayer,
+      '🛰️ Satélite': satLayer
+    }).addTo(map);
+
 
     L.control.layers({ '🏔️ Curvas de Nivel (Topo)': topoLayer, '🗺️ Calles (OSM)': osmLayer }).addTo(map);
 
