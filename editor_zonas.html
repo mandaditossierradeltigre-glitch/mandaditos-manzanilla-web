@@ -213,8 +213,19 @@
       }
     }
 
+    const GUARDADA_A = []; // <-- Pega aquí los corchetes de POLIGONO_ZONA_A
+    const GUARDADA_B = []; // <-- Pega aquí los corchetes de POLIGONO_ZONA_B
+    const GUARDADA_C = []; // <-- Pega aquí los corchetes de POLIGONO_ZONA_C
 
-    generarBases();
+    if (GUARDADA_A.length >= 3 && GUARDADA_B.length >= 3 && GUARDADA_C.length >= 3) {
+      crearPoligonoDesdePuntos('C', GUARDADA_C, '#ef4444');
+      crearPoligonoDesdePuntos('B', GUARDADA_B, '#f59e0b');
+      crearPoligonoDesdePuntos('A', GUARDADA_A, '#22c55e');
+      actualizarTexto();
+    } else {
+      generarBases();
+    }
+
   </script>
 </body>
 </html>
