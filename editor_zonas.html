@@ -41,6 +41,7 @@
     <div class="grupo">
       <button class="btn-copy" onclick="copiarCodigo()">📋 Copiar Código para zonas.py</button>
       <button type="button" class="btn-gen" onclick="cargarDesdeTexto()">📥 Cargar Polígonos Pegados</button>
+      <button type="button" class="btn-gen" style="background:#7c3aed;" onclick="listarLocalidadesPorZona()">🏘️ Listar Localidades por Zona</button>
       <textarea id="salida" placeholder="Pega aquí POLIGONO_ZONA_A, B y C para volver a editarlos..."></textarea>
 
     </div>
@@ -225,6 +226,45 @@
     } else {
       generarBases();
     }
+ function puntoEnPolyJS(lat, lon, poly) {
+   let dentro = false;
+   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+     const yi = poly[i][0], xi = poly[i][1];
+     const yj = poly[j][0], xj = poly[j][1];
+     const inter = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+     if (inter) dentro = !dentro;
+   }
+   return dentro;
+ }
+
+ async function listarLocalidadesPorZona() {
+   const salida = document.getElementById('salida');
+   salida.value = '⏳ Buscando localidades y rancherías en OpenStreetMap...';
+   try {
+     const q = `[out:json][timeout:15];node["place"~"city|town|village|hamlet|suburb|neighbourhood|isolated_dwelling|locality"](around:9000,${CENTRO[0]},${CENTRO[1]});out body;`;
+     const url = 'https://' + 'overpass-api.de/api/interpreter?data=' + encodeURIComponent(q);
+     const resp = await fetch(url);
+     const data = await resp.json();
+     const grupos = { A: [], B: [], C: [], FUERA: [] };
+
+     (data.elements || []).forEach(el => {
+       const nom = el.tags && el.tags.name;
+       if (!nom) return;
+       if (zonas.A && puntoEnPolyJS(el.lat, el.lon, zonas.A.pts)) grupos.A.push(nom);
+       else if (zonas.B && puntoEnPolyJS(el.lat, el.lon, zonas.B.pts)) grupos.B.push(nom);
+       else if (zonas.C && puntoEnPolyJS(el.lat, el.lon, zonas.C.pts)) grupos.C.push(nom);
+       else grupos.FUERA.push(nom);
+     });
+
+     const fmt = (arr) => [...new Set(arr)].sort().map(x => '  • ' + x).join('\n') || '  (Ninguna registrada en OSM)';
+     salida.value =
+       `🟢 ZONA A:\n${fmt(grupos.A)}\n\n` +
+       `🟡 ZONA B:\n${fmt(grupos.B)}\n\n` +
+       `🔴 ZONA C:\n${fmt(grupos.C)}`;
+   } catch (e) {
+     salida.value = '⚠️ No se pudo consultar Overpass ahorita: ' + e.message;
+   }
+ }
 
   </script>
 </body>
