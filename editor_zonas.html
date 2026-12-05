@@ -49,12 +49,13 @@
   <script>
     let CENTRO = [20.0049, -103.1365];
     const map = L.map('map').setView(CENTRO, 14);
-    const marcadorCentro = L.marker(CENTRO).addTo(map).bindPopup('⛪ Centro Base');
+    const marcadorCentro = L.marker(CENTRO).addTo(map).bindPopup(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`).openPopup();
     map.on('contextmenu', (e) => {
-  CENTRO = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
-  marcadorCentro.setLatLng(CENTRO);
-  generarBases();
-});
+      CENTRO = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+      marcadorCentro.setLatLng(CENTRO).setPopupContent(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`).openPopup();
+      generarBases();
+    });
+
 
     const tileUrl = 'https://' + 'tile.openstreetmap' + '.org/{z}/{x}/{y}.png';
     L.tileLayer(tileUrl, {
