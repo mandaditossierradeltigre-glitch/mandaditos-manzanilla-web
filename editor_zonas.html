@@ -4,55 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Editor de Zonas — Mandaditos Manzanilla</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cloudflare.com" />
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; display: flex; flex-wrap: wrap; min-height: 100vh; }
-    #panel { width: 340px; max-width: 100%; padding: 16px; background: #111827; color: #f9fafb; overflow-y: auto; box-sizing: border-box; }
-    #map { flex: 1; min-width: 320px; height: 100vh; }
+    body { margin: 0; font-family: system-ui, sans-serif; display: flex; flex-wrap: wrap; min-height: 100vh; background: #111827; }
+    #panel { width: 340px; max-width: 100%; padding: 16px; background: #111827; color: #f9fafb; box-sizing: border-box; }
+    #map { flex: 1; min-width: 320px; height: 100vh; min-height: 500px; }
     h2 { margin-top: 0; font-size: 18px; color: #38bdf8; }
     .grupo { background: #1f2937; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
     label { display: block; font-size: 12px; color: #9ca3af; margin-top: 6px; }
-    input, select { width: 100%; padding: 6px; margin-top: 2px; border-radius: 5px; border: 1px solid #374151; background: #111827; color: #fff; box-sizing: border-box; }
+    input { width: 100%; padding: 6px; margin-top: 2px; border-radius: 5px; border: 1px solid #374151; background: #111827; color: #fff; box-sizing: border-box; }
     button { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .btn-gen { background: #0284c7; color: white; }
     .btn-copy { background: #16a34a; color: white; }
-    textarea { width: 100%; height: 150px; margin-top: 8px; background: #030712; color: #4ade80; font-family: monospace; font-size: 11px; border-radius: 6px; padding: 8px; box-sizing: border-box; }
+    textarea { width: 100%; height: 140px; margin-top: 8px; background: #030712; color: #4ade80; font-family: monospace; font-size: 11px; border-radius: 6px; padding: 8px; box-sizing: border-box; }
     .tip { font-size: 12px; color: #d1d5db; line-height: 1.4; }
   </style>
 </head>
 <body>
   <div id="panel">
-    <h2>🗺️ Editor de Zonas (A, B y C)</h2>
-    <p class="tip">1. Ajusta los radios base (km) y presiona <b>Generar Zonas Base</b>.<br>2. <b>Arrastra los puntos blancos</b> en el mapa para moldear calles y cerros.<br>3. Presiona <b>Copiar Código para zonas.py</b>.</p>
+    <h2>Editor de Zonas (A, B y C)</h2>
+    <p class="tip">1. Ajusta los radios base (km) y presiona <b>Generar Zonas Base</b>.<br>2. <b>Arrastra los puntos blancos</b> en el mapa para moldear calles y cerros.<br>3. Presiona <b>Copiar Codigo para zonas.py</b>.</p>
 
     <div class="grupo">
-      <strong style="color:#22c55e;">🟢 Zona A (Casco Urbano)</strong>
+      <strong style="color:#22c55e;">Zona A (Casco Urbano)</strong>
       <label>Radio base (km):</label>
       <input type="number" id="kmA" value="4.5" step="0.1" />
-      <strong style="color:#f59e0b; display:block; margin-top:10px;">🟡 Zona B (Periferia / Subidas)</strong>
+      <strong style="color:#f59e0b; display:block; margin-top:10px;">Zona B (Periferia / Subidas)</strong>
       <label>Radio base (km):</label>
       <input type="number" id="kmB" value="9.0" step="0.1" />
-      <strong style="color:#ef4444; display:block; margin-top:10px;">🔴 Zona C (Cabañas / Comunidades)</strong>
+      <strong style="color:#ef4444; display:block; margin-top:10px;">Zona C (Cabanas / Comunidades)</strong>
       <label>Radio base (km):</label>
       <input type="number" id="kmC" value="13.5" step="0.1" />
       <button class="btn-gen" onclick="generarBases()">Generar Zonas Base</button>
     </div>
 
     <div class="grupo">
-      <button class="btn-copy" onclick="copiarCodigo()">📋 Copiar Código para zonas.py</button>
+      <button class="btn-copy" onclick="copiarCodigo()">Copiar Codigo para zonas.py</button>
       <textarea id="salida" readonly></textarea>
     </div>
   </div>
   <div id="map"></div>
 
-  <script src="https://unpkg.com"></script>
+  <script src="https://cloudflare.com"></script>
   <script>
     const CENTRO = [20.0018, -103.1368];
     const map = L.map('map').setView(CENTRO, 13);
-    L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', {
-      attribution: 'Satélite Esri'
+    L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: 'OpenStreetMap'
     }).addTo(map);
-    L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png').addTo(map);
 
     let zonas = { A: null, B: null, C: null };
 
@@ -69,7 +69,7 @@
         const dLon = (radioKm / (111.32 * Math.cos(CENTRO[0] * Math.PI / 180))) * Math.sin(ang);
         pts.push([Number((CENTRO[0] + dLat).toFixed(6)), Number((CENTRO[1] + dLon).toFixed(6))]);
       }
-      const poly = L.polygon(pts, { color: color, fillOpacity: 0.12, weight: 2 }).addTo(map);
+      const poly = L.polygon(pts, { color: color, fillOpacity: 0.15, weight: 2 }).addTo(map);
       const markers = pts.map((p, idx) => {
         const m = L.circleMarker(p, { radius: 6, color: '#fff', fillColor: color, fillOpacity: 1, weight: 2 }).addTo(map);
         let arrastrando = false;
@@ -99,16 +99,16 @@
     function actualizarTexto() {
       const fmt = (arr) => JSON.stringify(arr || []);
       document.getElementById('salida').value =
-        `POLIGONO_ZONA_A = ${fmt(zonas.A?.pts)}\n\n` +
-        `POLIGONO_ZONA_B = ${fmt(zonas.B?.pts)}\n\n` +
-        `POLIGONO_ZONA_C = ${fmt(zonas.C?.pts)}`;
+        `POLIGONO_ZONA_A = ${fmt(zonas.A ? zonas.A.pts : [])}\n\n` +
+        `POLIGONO_ZONA_B = ${fmt(zonas.B ? zonas.B.pts : [])}\n\n` +
+        `POLIGONO_ZONA_C = ${fmt(zonas.C ? zonas.C.pts : [])}`;
     }
 
     function copiarCodigo() {
       const ta = document.getElementById('salida');
       ta.select();
       document.execCommand('copy');
-      alert('✅ Coordenadas copiadas. Pégalas en zonas.py en GitHub.');
+      alert('Coordenadas copiadas. Pegalas en zonas.py en GitHub.');
     }
 
     generarBases();
