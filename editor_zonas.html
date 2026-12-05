@@ -43,6 +43,30 @@
       <button type="button" class="btn-gen" onclick="cargarDesdeTexto()">📥 Cargar Polígonos Pegados</button>
       <button type="button" class="btn-gen" style="background:#7c3aed;" onclick="listarLocalidadesPorZona()">🏘️ Listar Localidades por Zona</button>
       <button type="button" class="btn-gen" style="background:#0d9488;" onclick="mostrarLocalidadesINEGI()">📍 Ver 31 Localidades INEGI</button>
+    <div class="grupo">
+      <strong style="color:#38bdf8;">💲 Simulador de Tarifas (Ruta + Altura)</strong>
+      <label>Zona A — Base ($) / Km incl. / Extra ($/km):</label>
+      <div style="display:flex; gap:4px;">
+        <input type="number" id="tA_base" value="30" />
+        <input type="number" id="tA_km" value="2.0" step="0.1" />
+        <input type="number" id="tA_ext" value="8" />
+      </div>
+      <label>Zona B — Base ($) / Km incl. / Extra ($/km):</label>
+      <div style="display:flex; gap:4px;">
+        <input type="number" id="tB_base" value="55" />
+        <input type="number" id="tB_km" value="4.0" step="0.1" />
+        <input type="number" id="tB_ext" value="10" />
+      </div>
+      <label>Zona C — Base ($) / Km incl. / Extra ($/km):</label>
+      <div style="display:flex; gap:4px;">
+        <input type="number" id="tC_base" value="95" />
+        <input type="number" id="tC_km" value="6.0" step="0.1" />
+        <input type="number" id="tC_ext" value="12" />
+      </div>
+      <button type="button" class="btn-gen" style="background:#2563eb;" onclick="simularTarifasLocalidades()">💲 Cotizar Localidades en Mapa</button>
+      <p class="tip" style="margin:6px 0 0;">💡 Haz <b>Shift + Clic</b> en cualquier punto del mapa para simular su ruta y tarifa exacta.</p>
+    </div>
+
       <textarea id="salida" placeholder="Pega aquí POLIGONO_ZONA_A, B y C para volver a editarlos..."></textarea>
 
     </div>
@@ -412,6 +436,97 @@
         `🔴 ZONA C (${grupos.C.length}):\n${fmt(grupos.C)}\n\n` +
         `⛔ FUERA DE COBERTURA (${grupos.FUERA.length}):\n${fmt(grupos.FUERA)}`;
     }
+    let capaRutaSim = L.layerGroup().addTo(map);
+
+    function leerTarifasSim() {
+      return {
+        A: { base: +document.getElementById('tA_base').value, km: +document.getElementById('tA_km').value, ext: +document.getElementById('tA_ext').value },
+        B: { base: +document.getElementById('tB_base').value, km: +document.getElementById('tB_km').value, ext: +document.getElementById('tB_ext').value },
+        C: { base: +document.getElementById('tC_base').value, km: +document.getElementById('tC_km').value, ext: +document.getElementById('tC_ext').value }
+      };
+    }
+
+    async function cotizarPuntoReal(latDest, lonDest) {
+      const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+      const rOsrm = await fetch(urlOsrm).then(r => r.json());
+      const ruta = rOsrm.routes && rOsrm.routes[0];
+      if (!ruta) return { ok: false, motivo: 'Sin ruta por carretera' };
+
+      const distKm = Number((ruta.distance / 1000).toFixed(2));
+      const coords = ruta.geometry.coordinates.map(c => [c[1], c[0]]);
+      const paso = Math.max(1, Math.floor(coords.length / 15));
+      const muestra = coords.filter((_, i) => i % paso === 0);
+
+      let desMax = 0;
+      try {
+        const locs = muestra.map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
+        const rElev = await fetch(`https://api.open-elevation.com/api/v1/lookup?locations=${locs}`).then(r => r.json());
+        if (rElev.results && rElev.results.length) {
+          desMax = Math.max(...rElev.results.map(x => Math.abs(x.elevation - 2060)));
+        }
+      } catch (e) {}
+
+      if (desMax > 180) return { ok: false, motivo: `Desnivel excedido (±${Math.round(desMax)} m > 180 m)`, distKm, desMax, coords };
+
+      const orden = { A: 1, B: 2, C: 3 };
+      let zonaFinal = 'A';
+      for (const pt of muestra) {
+        let zp = 'FUERA';
+        if (zonas.A && puntoEnPolyINEGI(pt[0], pt[1], zonas.A.pts)) zp = 'A';
+        else if (zonas.B && puntoEnPolyINEGI(pt[0], pt[1], zonas.B.pts)) zp = 'B';
+        else if (zonas.C && puntoEnPolyINEGI(pt[0], pt[1], zonas.C.pts)) zp = 'C';
+        if (zp === 'FUERA') return { ok: false, motivo: 'Ruta cruza fuera de Zona C', distKm, desMax, coords };
+        if (orden[zp] > orden[zonaFinal]) zonaFinal = zp;
+      }
+
+      if (desMax > 120 && orden['C'] > orden[zonaFinal]) zonaFinal = 'C';
+      else if (desMax > 55 && orden['B'] > orden[zonaFinal]) zonaFinal = 'B';
+
+      const t = leerTarifasSim()[zonaFinal];
+      const kmExtra = Math.max(0, distKm - t.km);
+      const costo = Math.round(t.base + kmExtra * t.ext);
+      return { ok: true, zona: zonaFinal, costo, distKm, desMax: Math.round(desMax), coords };
+    }
+
+    map.on('click', async (e) => {
+      if (!e.originalEvent.shiftKey) return;
+      capaRutaSim.clearLayers();
+      const lat = Number(e.latlng.lat.toFixed(6)), lon = Number(e.latlng.lng.toFixed(6));
+      const pop = L.popup().setLatLng([lat, lon]).setContent('⏳ Calculando ruta y elevación...').openOn(map);
+      const res = await cotizarPuntoReal(lat, lon);
+      if (res.coords) L.polyline(res.coords, { color: '#38bdf8', weight: 4 }).addTo(capaRutaSim);
+      if (!res.ok) {
+        pop.setContent(`⛔ <b>Fuera de Cobertura</b><br>${res.motivo}<br>Distancia: ${res.distKm || '?'} km`);
+      } else {
+        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b>`);
+      }
+    });
+
+    async function simularTarifasLocalidades() {
+      capaINEGI.clearLayers();
+      capaRutaSim.clearLayers();
+      const salida = document.getElementById('salida');
+      const dentro = LOCALIDADES_INEGI.filter(([_, lat, lon]) => zonas.C && puntoEnPolyINEGI(lat, lon, zonas.C.pts));
+      salida.value = `⏳ Cotizando ${dentro.length} localidades dentro de cobertura (ruta + altura)...`;
+      const lineas = [];
+
+      for (const [nom, lat, lon] of dentro) {
+        const res = await cotizarPuntoReal(lat, lon);
+        const color = !res.ok ? '#6b7280' : (res.zona === 'A' ? '#16a34a' : (res.zona === 'B' ? '#d97706' : '#dc2626'));
+        const etiqueta = res.ok ? `$${res.costo} (Z-${res.zona})` : '⛔ Fuera';
+        L.circleMarker([lat, lon], { radius: 8, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
+          .bindTooltip(`${nom}: ${etiqueta}`, { permanent: true, direction: 'top', className: 'etiq-tarifa' })
+          .bindPopup(res.ok
+            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel máx: ±${res.desMax} m`
+            : `<b>${nom}</b><br>⛔ ${res.motivo} (${res.distKm || '?'} km)`)
+          .addTo(capaINEGI);
+        lineas.push(res.ok
+          ? `• ${nom}: $${res.costo} | Zona ${res.zona} | ${res.distKm} km | ±${res.desMax} m`
+          : `• ${nom}: ⛔ ${res.motivo} (${res.distKm || '?'} km)`);
+      }
+      salida.value = `📊 SIMULACIÓN DE TARIFAS (${dentro.length} localidades):\n\n` + lineas.join('\n');
+    }
+    
   </script>
 </body>
 </html>
