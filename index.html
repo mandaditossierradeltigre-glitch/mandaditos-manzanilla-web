@@ -4,24 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#fff9ef">
+  <meta name="theme-color" content="#fffbeb">
   <meta name="description" content="Consulta qué negocios están abiertos en La Manzanilla de la Paz y solicita mandados por WhatsApp.">
   <link rel="icon" href="logo.png">
   <title>Mandaditos Manzanilla | Radar local y pedidos por WhatsApp</title>
   <style>
     :root {
       color-scheme: light;
-      --crema: #fff9ef;
-      --crema-profundo: #fff0dc;
-      --naranja: #f36b2b;
-      --naranja-oscuro: #c94f1b;
-      --petroleo: #17666a;
-      --petroleo-oscuro: #104c50;
+      --crema: #fffbeb;
+      --crema-profundo: #fff3dc;
+      --naranja: #ea580c;
+      --naranja-oscuro: #9a3412;
+      --petroleo: #155e63;
+      --petroleo-oscuro: #134e4a;
       --verde: #16a34a;
-      --carbon: #18252d;
-      --texto: #202b30;
-      --gris: #58656b;
-      --borde: #f0e3d2;
+      --carbon: #1c1917;
+      --texto: #292524;
+      --gris: #57534e;
+      --borde: #f3d7b2;
       --blanco: #fff;
       --sombra: 0 5px 15px rgba(24, 37, 45, .07);
     }
@@ -46,7 +46,7 @@
     header {
       overflow: hidden;
       background:
-        radial-gradient(circle at 87% 24%, rgba(23,102,106,.10), transparent 25%),
+        radial-gradient(circle at 87% 24%, rgba(21,94,99,.10), transparent 25%),
         linear-gradient(135deg, #fffdf8 0%, var(--crema) 68%, #fff1df 100%);
       border-bottom: 1px solid var(--borde);
     }
@@ -56,7 +56,7 @@
       align-items: center;
       gap: 15px;
       padding-block: 16px;
-      border-bottom: 1px solid rgba(240,227,210,.55);
+      border-bottom: 1px solid rgba(243,215,178,.55);
     }
     .marca {
       display: flex;
@@ -174,8 +174,8 @@
     .boton-consulta-enlace { display: block; width: 220px; max-width: 100%; margin: 12px auto 0; }
     .boton-consulta-img { display: block; width: 100%; height: auto; margin: 0 auto; }
     .rastreo-mapa { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-    .radar-decorativo { position: absolute; z-index: 1; width: 130px; height: 130px; top: 6%; right: 8%; border: 2px solid rgba(243,107,43,.24); border-radius: 50%; pointer-events: none; }
-    .radar-decorativo::before, .radar-decorativo::after { content: ""; position: absolute; inset: 12px; border: 2px solid rgba(243,107,43,.18); border-radius: 50%; }
+    .radar-decorativo { position: absolute; z-index: 1; width: 130px; height: 130px; top: 6%; right: 8%; border: 2px solid rgba(234,88,12,.24); border-radius: 50%; pointer-events: none; }
+    .radar-decorativo::before, .radar-decorativo::after { content: ""; position: absolute; inset: 12px; border: 2px solid rgba(234,88,12,.18); border-radius: 50%; }
     .radar-decorativo::after { inset: 27px; }
     .visual-nota {
       position: absolute;
@@ -184,7 +184,7 @@
       bottom: 6%;
       max-width: 190px;
       padding: 10px 13px;
-      border: 1px solid rgba(240,227,210,.8);
+      border: 1px solid rgba(243,215,178,.8);
       border-radius: 14px;
       background: rgba(255,255,255,.94);
       color: var(--petroleo-oscuro);
@@ -243,7 +243,8 @@
       border-radius: 21px;
       box-shadow: var(--sombra);
     }
-    .categoria:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(24,37,45,.10); }
+    .categoria:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(28,25,23,.10); }
+    .categoria:focus-visible, .btn-wa:focus-visible, .rastreo-form button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
     .categoria-icono { display: grid; place-items: center; height: 76px; font-size: 3.4rem; line-height: 1; }
     .categoria h3 { max-width: 180px; color: var(--carbon); font-size: 1.08rem; line-height: 1.15; letter-spacing: -.025em; }
     .categoria small { color: var(--petroleo); font-size: .78rem; font-weight: 750; }
@@ -270,7 +271,7 @@
       background: var(--naranja);
       color: white;
       font-weight: 850;
-      box-shadow: 0 3px 0 rgba(201,79,27,.12);
+      box-shadow: 0 3px 0 rgba(154,52,18,.12);
     }
     .paso-icono {
       display: grid;
@@ -408,18 +409,18 @@
       .hero { padding-top: 25px; }
       h1 { font-size: clamp(2.55rem, 12vw, 3.35rem); }
       .hero-copy > p { font-size: 1.04rem; }
-      .btn-wa { width: 100%; font-size: 1rem; padding-inline: 14px; }
+      .btn-wa { width: 100%; min-height: 56px; font-size: 1rem; padding-inline: 14px; }
       .sub-cta { font-size: .82rem; }
       .hero-visual { min-height: 250px; margin-inline: -2px; }
-      .radar-decorativo { position: absolute; z-index: 1; width: 130px; height: 130px; top: 6%; right: 8%; border: 2px solid rgba(243,107,43,.24); border-radius: 50%; pointer-events: none; }
-    .radar-decorativo::before, .radar-decorativo::after { content: ""; position: absolute; inset: 12px; border: 2px solid rgba(243,107,43,.18); border-radius: 50%; }
+      .radar-decorativo { position: absolute; z-index: 1; width: 130px; height: 130px; top: 6%; right: 8%; border: 2px solid rgba(234,88,12,.24); border-radius: 50%; pointer-events: none; }
+    .radar-decorativo::before, .radar-decorativo::after { content: ""; position: absolute; inset: 12px; border: 2px solid rgba(234,88,12,.18); border-radius: 50%; }
     .radar-decorativo::after { inset: 27px; }
     .visual-nota { max-width: 155px; font-size: .73rem; }
       .titulo-seccion { gap: 10px; font-size: 1.45rem; margin-top: 21px; }
       .titulo-seccion::before, .titulo-seccion::after { min-width: 12px; }
       .subtitulo-seccion { font-size: .88rem; }
       .categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .categoria { min-height: 145px; padding: 12px 8px; border-radius: 17px; }
+      .categoria { min-height: 150px; padding: 12px 8px; border-radius: 17px; }
       .categoria-icono { height: 70px; }
       .categoria-icono img { width: 88px; height: 88px; }
       .paso-icono img { width: 68px; height: 68px; }
@@ -435,8 +436,9 @@
       .precios h2, .rastreo-box h2 { font-size: 1.35rem; }
       .precio-cantidad { font-size: 1.85rem; }
       .precio-nombre { font-size: .82rem; }
-      .rastreo-form { flex-direction: column; }
-      .rastreo-form button { min-height: 46px; }
+      .rastreo-form { flex-direction: column; gap: 10px; }
+      .rastreo-form input { min-height: 48px; }
+      .rastreo-form button { min-height: 48px; }
       .cierre-final { flex-direction: column; gap: 4px; padding: 18px 14px; }
       .cierre-icono { font-size: 2.7rem; }
       .cierre-final h2 { font-size: 1.2rem; }
@@ -624,4 +626,3 @@
   </script>
 </body>
 </html>
-
