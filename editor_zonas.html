@@ -241,7 +241,7 @@
    const salida = document.getElementById('salida');
    salida.value = '⏳ Buscando localidades y rancherías en OpenStreetMap...';
    try {
-     const q = `[out:json][timeout:15];node["place"~"city|town|village|hamlet|suburb|neighbourhood|isolated_dwelling|locality"](around:9000,${CENTRO[0]},${CENTRO[1]});out body;`;
+     const q = `[out:json][timeout:20];(node["name"]["place"](around:9000,${CENTRO[0]},${CENTRO[1]});way["name"]["landuse"="residential"](around:9000,${CENTRO[0]},${CENTRO[1]});way["name"]["tourism"](around:9000,${CENTRO[0]},${CENTRO[1]});relation["name"]["boundary"](around:9000,${CENTRO[0]},${CENTRO[1]}););out center;`;
      const url = 'https://' + 'overpass-api.de/api/interpreter?data=' + encodeURIComponent(q);
      const resp = await fetch(url);
      const data = await resp.json();
