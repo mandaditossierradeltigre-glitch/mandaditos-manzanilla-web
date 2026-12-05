@@ -39,23 +39,25 @@
     </div>
 
     <div class="grupo">
-      <button class="btn-copy" onclick="copiarCodigo()">Copiar Codigo para zonas.py</button>
-      <textarea id="salida" readonly></textarea>
+      <button class="btn-copy" onclick="copiarCodigo()">📋 Copiar Código para zonas.py</button>
+      <button class="btn-gen" onclick="cargarDesdeTexto()">📥 Cargar Polígonos Pegados</button>
+      <textarea id="salida" placeholder="Pega aquí POLIGONO_ZONA_A, B y C para volver a editarlos..."></textarea>
+
     </div>
   </div>
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    let CENTRO = [20.005114, -103.155594];
+    let CENTRO = [20.0049, -103.1365];
     const map = L.map('map').setView(CENTRO, 14);
     const marcadorCentro = L.marker(CENTRO).addTo(map).bindPopup(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`).openPopup();
+
     map.on('contextmenu', (e) => {
       CENTRO = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
       marcadorCentro.setLatLng(CENTRO).setPopupContent(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`).openPopup();
       generarBases();
     });
-
 
     const osmLayer = L.tileLayer('https://' + 'tile.openstreetmap' + '.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -70,20 +72,12 @@
 
     let zonas = { A: null, B: null, C: null };
 
-    function crearPoligonoEditable(clave, radioKm, color) {
+    function crearPoligonoDesdePuntos(clave, ptsIniciales, color) {
       if (zonas[clave]) {
         map.removeLayer(zonas[clave].poly);
         zonas[clave].markers.forEach(m => map.removeLayer(m));
       }
-      const pts = [];
-      const n = 20;
-      for (let i = 0; i < n; i++) {
-        const ang = (2 * Math.PI * i) / n;
-        const dLat = (radioKm / 111.32) * Math.cos(ang);
-        const dLon = (radioKm / (111.32 * Math.cos(CENTRO[0] * Math.PI / 180))) * Math.sin(ang);
-        pts.push([Number((CENTRO[0] + dLat).toFixed(6)), Number((CENTRO[1] + dLon).toFixed(6))]);
-      }
-
+      const pts = ptsIniciales.map(p => [Number(Number(p[0]).toFixed(6)), Number(Number(p[1]).toFixed(6))]);
       const poly = L.polygon(pts, { color: color, fillOpacity: 0.15, weight: 3 }).addTo(map);
       const markers = [];
 
@@ -131,6 +125,17 @@
       zonas[clave] = { pts, poly, markers };
     }
 
+    function crearPoligonoEditable(clave, radioKm, color) {
+      const pts = [];
+      const n = 20;
+      for (let i = 0; i < n; i++) {
+        const ang = (2 * Math.PI * i) / n;
+        const dLat = (radioKm / 111.32) * Math.cos(ang);
+        const dLon = (radioKm / (111.32 * Math.cos(CENTRO[0] * Math.PI / 180))) * Math.sin(ang);
+        pts.push([Number((CENTRO[0] + dLat).toFixed(6)), Number((CENTRO[1] + dLon).toFixed(6))]);
+      }
+      crearPoligonoDesdePuntos(clave, pts, color);
+    }
 
     function generarBases() {
       crearPoligonoEditable('C', parseFloat(document.getElementById('kmC').value), '#ef4444');
@@ -151,7 +156,27 @@
       const ta = document.getElementById('salida');
       ta.select();
       document.execCommand('copy');
-      alert('Coordenadas copiadas. Pegalas en zonas.py en GitHub.');
+      alert('✅ Coordenadas copiadas. Pégalas en zonas.py en GitHub.');
+    }
+
+    function cargarDesdeTexto() {
+      try {
+        const txt = document.getElementById('salida').value;
+        const extraer = (nombre) => {
+          const m = txt.match(new RegExp(nombre + '\\s*=\\s*(\\[[\\s\\S]*?\\])'));
+          return m ? JSON.parse(m[1]) : null;
+        };
+        const pA = extraer('POLIGONO_ZONA_A');
+        const pB = extraer('POLIGONO_ZONA_B');
+        const pC = extraer('POLIGONO_ZONA_C');
+        if (pC && pC.length >= 3) crearPoligonoDesdePuntos('C', pC, '#ef4444');
+        if (pB && pB.length >= 3) crearPoligonoDesdePuntos('B', pB, '#f59e0b');
+        if (pA && pA.length >= 3) crearPoligonoDesdePuntos('A', pA, '#22c55e');
+        actualizarTexto();
+        alert('✅ Polígonos cargados en el mapa para editar.');
+      } catch (e) {
+        alert('⚠️ Verifica que pegaste el texto completo de POLIGONO_ZONA_A, B y C.');
+      }
     }
 
     generarBases();
