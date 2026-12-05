@@ -83,25 +83,54 @@
         const dLon = (radioKm / (111.32 * Math.cos(CENTRO[0] * Math.PI / 180))) * Math.sin(ang);
         pts.push([Number((CENTRO[0] + dLat).toFixed(6)), Number((CENTRO[1] + dLon).toFixed(6))]);
       }
-      const poly = L.polygon(pts, { color: color, fillOpacity: 0.15, weight: 2 }).addTo(map);
-      const markers = pts.map((p, idx) => {
-        const m = L.circleMarker(p, { radius: 6, color: '#fff', fillColor: color, fillOpacity: 1, weight: 2 }).addTo(map);
-        let arrastrando = false;
-        m.on('mousedown', () => { arrastrando = true; map.dragging.disable(); });
-        map.on('mousemove', (e) => {
-          if (!arrastrando) return;
-          const nLat = Number(e.latlng.lat.toFixed(6));
-          const nLon = Number(e.latlng.lng.toFixed(6));
-          m.setLatLng([nLat, nLon]);
-          pts[idx] = [nLat, nLon];
-          poly.setLatLngs(pts);
-          actualizarTexto();
+
+      const poly = L.polygon(pts, { color: color, fillOpacity: 0.15, weight: 3 }).addTo(map);
+      const markers = [];
+
+      function redibujarMarcadores() {
+        markers.forEach(m => map.removeLayer(m));
+        markers.length = 0;
+        pts.forEach((p, idx) => {
+          const m = L.circleMarker(p, { radius: 6, color: '#fff', fillColor: color, fillOpacity: 1, weight: 2 }).addTo(map);
+          let arrastrando = false;
+          m.on('mousedown', (ev) => { L.DomEvent.stopPropagation(ev); arrastrando = true; map.dragging.disable(); });
+          m.on('dblclick', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            if (pts.length > 3) { pts.splice(idx, 1); poly.setLatLngs(pts); redibujarMarcadores(); actualizarTexto(); }
+          });
+          map.on('mousemove', (e) => {
+            if (!arrastrando) return;
+            const nLat = Number(e.latlng.lat.toFixed(6));
+            const nLon = Number(e.latlng.lng.toFixed(6));
+            m.setLatLng([nLat, nLon]);
+            pts[idx] = [nLat, nLon];
+            poly.setLatLngs(pts);
+            actualizarTexto();
+          });
+          map.on('mouseup', () => { if (arrastrando) { arrastrando = false; map.dragging.enable(); } });
+          markers.push(m);
         });
-        map.on('mouseup', () => { if (arrastrando) { arrastrando = false; map.dragging.enable(); } });
-        return m;
+      }
+
+      poly.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+        let mejorIdx = 0, menorDist = Infinity;
+        for (let i = 0; i < pts.length; i++) {
+          const j = (i + 1) % pts.length;
+          const d = Math.hypot(pts[i][0] - nuevo[0], pts[i][1] - nuevo[1]) + Math.hypot(pts[j][0] - nuevo[0], pts[j][1] - nuevo[1]) - Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+          if (d < menorDist) { menorDist = d; mejorIdx = j; }
+        }
+        pts.splice(mejorIdx, 0, nuevo);
+        poly.setLatLngs(pts);
+        redibujarMarcadores();
+        actualizarTexto();
       });
+
+      redibujarMarcadores();
       zonas[clave] = { pts, poly, markers };
     }
+
 
     function generarBases() {
       crearPoligonoEditable('C', parseFloat(document.getElementById('kmC').value), '#ef4444');
