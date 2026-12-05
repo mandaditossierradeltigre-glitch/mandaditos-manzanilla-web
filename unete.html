@@ -230,7 +230,7 @@
     .rol p { color: var(--gris); font-size: .94rem; margin-bottom: .85rem; }
     .rol-repartidor p { color: #e7f0ec; }
     .rol ul { padding-left: 1.2rem; margin: .1rem 0 1rem; }
-    .rol li { font-size: .91rem; margin-bottom: .72rem; padding-left: .12rem; }
+    .rol li { font-size: .93rem; line-height: 1.5; margin-bottom: .78rem; padding-left: .12rem; }
     .rol li::marker { color: var(--naranja); }
     .rol-repartidor li::marker { color: #fdba74; }
     .rol strong { color: var(--carbon); }
@@ -298,7 +298,10 @@
       .hero-arte img { max-height: 230px; width: min(100%, 300px); }
       .contenedor { padding: 0 1rem 2rem; }
       .roles { grid-template-columns: 1fr; gap: 1rem; }
-      .rol { padding: 1.2rem; }
+      .rol { padding: 1.15rem; border-radius: 20px; }
+      .rol p { font-size: .95rem; line-height: 1.58; }
+      .rol li { font-size: .92rem; line-height: 1.52; }
+      .btn-wa { min-height: 50px; }
       .rol-arte { width: 72px; height: 72px; flex-basis: 72px; }
     }
     @media (max-width: 390px) {
@@ -307,6 +310,8 @@
       .marca-texto { font-size: .85rem; }
       .marca-texto small { font-size: .55rem; }
       .volver { font-size: .72rem; }
+      .barra-interior { gap: .55rem; }
+      .volver { padding: .5rem .6rem; }
       .rol-cabecera { align-items: flex-start; gap: .75rem; }
       .rol-arte { width: 62px; height: 62px; flex-basis: 62px; }
     }
