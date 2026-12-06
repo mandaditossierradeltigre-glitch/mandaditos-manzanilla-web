@@ -43,6 +43,8 @@
       <button type="button" class="btn-gen" onclick="cargarDesdeTexto()">📥 Cargar Polígonos Pegados</button>
       <button type="button" class="btn-gen" style="background:#7c3aed;" onclick="listarLocalidadesPorZona()">🏘️ Listar Localidades por Zona</button>
       <button type="button" class="btn-gen" style="background:#0d9488;" onclick="mostrarLocalidadesINEGI()">📍 Ver 31 Localidades INEGI</button>
+    </div>
+
     <div class="grupo">
       <strong style="color:#38bdf8;">💲 Simulador de Tarifas (Ruta + Altura)</strong>
       <label>Zona A — Base ($) / Km incl. / Extra ($/km):</label>
@@ -65,13 +67,12 @@
       </div>
       <label>Tope máximo ruta por carretera (km):</label>
       <input type="number" id="kmMaxCarr" value="10.0" step="0.5" />
-      
       <button type="button" class="btn-gen" style="background:#2563eb;" onclick="simularTarifasLocalidades()">💲 Cotizar Localidades en Mapa</button>
-      <p class="tip" style="margin:6px 0 0;">💡 Haz <b>Shift + Clic</b> en cualquier punto del mapa para simular su ruta y tarifa exacta.</p>
       <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#38bdf8; cursor:pointer;">
-      <input type="checkbox" id="modoCotizarClic" onchange="alternarModoClic()" style="width:auto; margin:0;" />
-  👆 Cotizar al hacer clic normal en el mapa
-</label>
+        <input type="checkbox" id="modoCotizarClic" onchange="alternarModoClic()" style="width:auto; margin:0;" />
+        👆 Cotizar al hacer clic normal en el mapa
+      </label>
+      <p class="tip" style="margin:6px 0 0;">💡 Haz <b>Shift + Clic</b> (o marca la casilla) y toca cualquier punto del mapa para simular su ruta y tarifa.</p>
     </div>
       <textarea id="salida" placeholder="Pega aquí POLIGONO_ZONA_A, B y C para volver a editarlos..."></textarea>
 
