@@ -77,8 +77,7 @@
       <textarea id="salida" placeholder="Pega aquí POLIGONO_ZONA_A, B y C para volver a editarlos..."></textarea>
 
     </div>
-  </div>
-  <div id="map"></div>
+    <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
@@ -313,7 +312,6 @@
    }
  }
     const LOCALIDADES_INEGI = [
-      // --- LA MANZANILLA DE LA PAZ (14057) ---
       ["LA MANZANILLA DE LA PAZ", 20.004444, -103.150000, 2062],
       ["EL AGUACATE (LA SABANILLA)", 20.046944, -103.060989, 1957],
       ["LAS CUEVAS", 19.972599, -103.093459, 1998],
@@ -346,7 +344,6 @@
       ["SAN RAFAEL", 20.052344, -103.169014, 1950],
       ["EL PALO HERRADO", 19.975663, -103.108754, 2097],
       ["COLONIA SAN RAFAEL", 20.016877, -103.154197, 2083],
-      // --- CONCEPCIÓN DE BUENOS AIRES (14026) ---
       ["CONCEPCIÓN DE BUENOS AIRES (CBA)", 19.978610, -103.257222, 2121],
       ["EL AGUACATE (CBA)", 19.931844, -103.187223, 1869],
       ["BARRANCA LA PRIMAVERA (CBA)", 20.015473, -103.215156, 2004],
@@ -403,6 +400,7 @@
       ["COLONIA LÁZARO CÁRDENAS DEL RÍO (CBA)", 19.990034, -103.256938, 2116],
       ["LA LOMA BONITA (CBA)", 19.973888, -103.252500, 2120]
     ];
+
 
     let capaINEGI = L.layerGroup().addTo(map);
 
