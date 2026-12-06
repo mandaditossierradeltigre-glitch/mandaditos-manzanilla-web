@@ -561,7 +561,8 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
 
       for (const item of dentro) {
         const nom = item[0], lat = item[1], lon = item[2], alt = item[3];
-        const res = await cotizarPuntoReal(lat, lon, alt);
+        await new Promise(r => setTimeout(r, 250));
+        const res = await cotizarPuntoReal(lat, lon, null);
         const color = !res.ok ? '#6b7280' : (res.zona === 'A' ? '#16a34a' : (res.zona === 'B' ? '#d97706' : '#dc2626'));
         const etiqueta = res.ok ? `$${res.costo} (Z-${res.zona})` : '⛔ Fuera';
         L.circleMarker([lat, lon], { radius: 8, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
