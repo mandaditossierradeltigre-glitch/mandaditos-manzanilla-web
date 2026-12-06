@@ -499,6 +499,25 @@
       const costo = Math.round(t.base + kmExtra * t.ext);
       return { ok: true, zona: zonaFinal, costo, distKm, desMax: Math.round(desMax), coords };
     }
+    async function cotizarEnCoordenada(lat, lon) {
+      capaRutaSim.clearLayers();
+      lat = Number(lat.toFixed(6));
+      lon = Number(lon.toFixed(6));
+      const pop = L.popup().setLatLng([lat, lon]).setContent('⏳ Calculando ruta y elevación...').openOn(map);
+      const res = await cotizarPuntoReal(lat, lon);
+      if (res.coords) L.polyline(res.coords, { color: '#38bdf8', weight: 4 }).addTo(capaRutaSim);
+      if (!res.ok) {
+        pop.setContent(`⛔ <b>Fuera de Cobertura</b><br>${res.motivo}<br>Distancia: ${res.distKm || '?'} km`);
+      } else {
+        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b>`);
+      }
+    }
+
+    map.on('click', (e) => {
+      if (e.originalEvent.shiftKey || document.getElementById('modoCotizarClic')?.checked) {
+        cotizarEnCoordenada(e.latlng.lat, e.latlng.lng);
+      }
+    });
 
     map.on('click', async (e) => {
       if (!e.originalEvent.shiftKey && !document.getElementById('modoCotizarClic').checked) return;
