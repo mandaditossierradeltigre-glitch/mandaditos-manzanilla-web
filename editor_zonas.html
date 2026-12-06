@@ -523,20 +523,6 @@
       }
     });
 
-    map.on('click', async (e) => {
-      if (!e.originalEvent.shiftKey && !document.getElementById('modoCotizarClic').checked) return;
-      capaRutaSim.clearLayers();
-      const lat = Number(e.latlng.lat.toFixed(6)), lon = Number(e.latlng.lng.toFixed(6));
-      const pop = L.popup().setLatLng([lat, lon]).setContent('⏳ Calculando ruta y elevación...').openOn(map);
-      const res = await cotizarPuntoReal(lat, lon);
-      if (res.coords) L.polyline(res.coords, { color: '#38bdf8', weight: 4 }).addTo(capaRutaSim);
-      if (!res.ok) {
-        pop.setContent(`⛔ <b>Fuera de Cobertura</b><br>${res.motivo}<br>Distancia: ${res.distKm || '?'} km`);
-      } else {
-        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b>`);
-      }
-    });
-
     async function simularTarifasLocalidades() {
       capaINEGI.clearLayers();
       capaRutaSim.clearLayers();
