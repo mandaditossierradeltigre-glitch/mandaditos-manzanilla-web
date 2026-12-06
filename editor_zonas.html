@@ -485,13 +485,18 @@
       const muestra = coords.filter((_, i) => i % paso === 0);
 
       let desMax = (altInegi !== null && altInegi !== undefined) ? Math.abs(altInegi - 2060) : 0;
+      let fuenteAlt = (altInegi !== null && altInegi !== undefined) ? 'INEGI' : 'Sin dato';
+
       if (altInegi === null || altInegi === undefined) {
         try {
-          const lats = muestra.map(p => p[0].toFixed(5)).join(',');
-          const lons = muestra.map(p => p[1].toFixed(5)).join(',');
-          const rElev = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`, { signal: AbortSignal.timeout(3500) }).then(r => r.json());
-          if (rElev.elevation && rElev.elevation.length) {
-            desMax = Math.max(desMax, ...rElev.elevation.map(el => Math.abs(el - 2060)));
+          const locs = muestra.slice(0, 20).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
+          const rElev = await fetch(`https://api.opentopodata.org/v1/srtm30m?locations=${locs}`, { signal: AbortSignal.timeout(4500) }).then(r => r.json());
+          if (rElev.results && rElev.results.length) {
+            const validos = rElev.results.filter(x => x.elevation !== null && x.elevation !== undefined);
+            if (validos.length) {
+              desMax = Math.max(...validos.map(x => Math.abs(x.elevation - 2060)));
+              fuenteAlt = 'Relieve SRTM';
+            }
           }
         } catch (e) {}
       }
@@ -515,7 +520,7 @@
       const t = leerTarifasSim()[zonaFinal];
       const kmExtra = Math.max(0, distKm - t.km);
       const costo = Math.round(t.base + kmExtra * t.ext);
-      return { ok: true, zona: zonaFinal, costo, distKm, desMax: Math.round(desMax), coords };
+      return { ok: true, zona: zonaFinal, costo, distKm, desMax: Math.round(desMax), fuenteAlt, coords };
     }
 
 
@@ -529,7 +534,7 @@
       if (!res.ok) {
         pop.setContent(`⛔ <b>Fuera de Cobertura</b><br>${res.motivo}<br>Distancia: ${res.distKm || '?'} km`);
       } else {
-        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b>`);
+        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b> (${res.fuenteAlt})`);
       }
     }
 
