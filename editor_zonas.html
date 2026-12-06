@@ -151,6 +151,10 @@
 
       poly.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
+        if (e.originalEvent.shiftKey || document.getElementById('modoCotizarClic')?.checked) {
+          cotizarEnCoordenada(e.latlng.lat, e.latlng.lng);
+          return;
+        }
         const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
         let mejorIdx = 0, menorDist = Infinity;
         for (let i = 0; i < pts.length; i++) {
