@@ -541,18 +541,19 @@
       capaINEGI.clearLayers();
       capaRutaSim.clearLayers();
       const salida = document.getElementById('salida');
-      const dentro = LOCALIDADES_INEGI.filter(([_, lat, lon]) => zonas.C && puntoEnPolyINEGI(lat, lon, zonas.C.pts));
+      const dentro = LOCALIDADES_INEGI.filter(item => zonas.C && puntoEnPolyINEGI(item[1], item[2], zonas.C.pts));
       salida.value = `⏳ Cotizando ${dentro.length} localidades dentro de cobertura (ruta + altura)...`;
       const lineas = [];
 
-      for (const [nom, lat, lon, alt] of dentro) {
+      for (const item of dentro) {
+        const nom = item[0], lat = item[1], lon = item[2], alt = item[3];
         const res = await cotizarPuntoReal(lat, lon, alt);
         const color = !res.ok ? '#6b7280' : (res.zona === 'A' ? '#16a34a' : (res.zona === 'B' ? '#d97706' : '#dc2626'));
         const etiqueta = res.ok ? `$${res.costo} (Z-${res.zona})` : '⛔ Fuera';
         L.circleMarker([lat, lon], { radius: 8, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
           .bindTooltip(`${nom}: ${etiqueta}`, { permanent: true, direction: 'top', className: 'etiq-tarifa' })
           .bindPopup(res.ok
-            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel máx: ±${res.desMax} m`
+            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel INEGI: ±${res.desMax} m`
             : `<b>${nom}</b><br>⛔ ${res.motivo} (${res.distKm || '?'} km)`)
           .addTo(capaINEGI);
         lineas.push(res.ok
