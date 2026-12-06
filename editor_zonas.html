@@ -544,6 +544,7 @@
       const lineas = [];
 
       for (const [nom, lat, lon] of dentro) {
+        await new Promise(r => setTimeout(r, 180));
         const res = await cotizarPuntoReal(lat, lon);
         const color = !res.ok ? '#6b7280' : (res.zona === 'A' ? '#16a34a' : (res.zona === 'B' ? '#d97706' : '#dc2626'));
         const etiqueta = res.ok ? `$${res.costo} (Z-${res.zona})` : '⛔ Fuera';
