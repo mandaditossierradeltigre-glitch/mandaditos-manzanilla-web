@@ -457,15 +457,28 @@
       };
     }
 
-    async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
+        async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
       const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
-      const urlOsrm = `https://router.project-osrm(punto)org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
-      const rOsrm = await fetch(urlOsrm).then(r => r.json());
-      const ruta = rOsrm.routes && rOsrm.routes[0];
-      if (!ruta) return { ok: false, motivo: 'Sin ruta por carretera' };
+      let distKm = 0;
+      let coords = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
-      const distKm = Number((ruta.distance / 1000).toFixed(2));
-      const coords = ruta.geometry.coordinates.map(c => [c[1], c[0]]);
+      try {
+        const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+        const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
+        const rOsrm = await resp.json();
+        const ruta = rOsrm.routes && rOsrm.routes[0];
+        if (ruta) {
+          distKm = Number((ruta.distance / 1000).toFixed(2));
+          coords = ruta.geometry.coordinates.map(c => [c[1], c[0]]);
+        }
+      } catch (e) {}
+
+      if (!distKm) {
+        const dLat = (latDest - CENTRO[0]) * 111.32;
+        const dLon = (lonDest - CENTRO[1]) * 111.32 * Math.cos(CENTRO[0] * Math.PI / 180);
+        distKm = Number((Math.hypot(dLat, dLon) * 1.35).toFixed(2));
+      }
+
       if (distKm > kmMaxCarr) {
         return { ok: false, motivo: `Excede tope carretera (${distKm} km > ${kmMaxCarr} km)`, distKm, desMax: 0, coords };
       }
@@ -473,12 +486,12 @@
       const paso = Math.max(1, Math.floor(coords.length / 25));
       const muestra = coords.filter((_, i) => i % paso === 0);
 
-      let desMax = altInegi !== null ? Math.abs(altInegi - 2060) : 0;
-      if (altInegi === null) {
+      let desMax = (altInegi !== null && altInegi !== undefined) ? Math.abs(altInegi - 2060) : 0;
+      if (altInegi === null || altInegi === undefined) {
         try {
           const lats = muestra.map(p => p[0].toFixed(5)).join(',');
           const lons = muestra.map(p => p[1].toFixed(5)).join(',');
-          const rElev = await fetch(`https://api.open-meteo(punto)com/v1/elevation?latitude=${lats}&longitude=${lons}`).then(r => r.json());
+          const rElev = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lats}&longitude=${lons}`, { signal: AbortSignal.timeout(3500) }).then(r => r.json());
           if (rElev.elevation && rElev.elevation.length) {
             desMax = Math.max(desMax, ...rElev.elevation.map(el => Math.abs(el - 2060)));
           }
@@ -506,6 +519,7 @@
       const costo = Math.round(t.base + kmExtra * t.ext);
       return { ok: true, zona: zonaFinal, costo, distKm, desMax: Math.round(desMax), coords };
     }
+
 
     async function cotizarEnCoordenada(lat, lon) {
       capaRutaSim.clearLayers();
