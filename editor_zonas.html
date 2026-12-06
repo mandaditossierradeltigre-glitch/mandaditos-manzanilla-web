@@ -69,7 +69,10 @@
       <button type="button" class="btn-gen" style="background:#2563eb;" onclick="simularTarifasLocalidades()">💲 Cotizar Localidades en Mapa</button>
       <p class="tip" style="margin:6px 0 0;">💡 Haz <b>Shift + Clic</b> en cualquier punto del mapa para simular su ruta y tarifa exacta.</p>
     </div>
-
+      <label style="display:flex; align-items:center; gap:6px; margin-top:8px; color:#38bdf8; cursor:pointer;">
+  <input type="checkbox" id="modoCotizarClic" style="width:auto; margin:0;" />
+  👆 Cotizar al hacer clic normal en el mapa
+</label>
       <textarea id="salida" placeholder="Pega aquí POLIGONO_ZONA_A, B y C para volver a editarlos..."></textarea>
 
     </div>
@@ -498,7 +501,7 @@
     }
 
     map.on('click', async (e) => {
-      if (!e.originalEvent.shiftKey) return;
+      if (!e.originalEvent.shiftKey && !document.getElementById('modoCotizarClic').checked) return;
       capaRutaSim.clearLayers();
       const lat = Number(e.latlng.lat.toFixed(6)), lon = Number(e.latlng.lng.toFixed(6));
       const pop = L.popup().setLatLng([lat, lon]).setContent('⏳ Calculando ruta y elevación...').openOn(map);
