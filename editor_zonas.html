@@ -453,7 +453,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
 
     async function cargarConfigDesdeSheets() {
       try {
-        const RENDER_URL_CFG = 'https://mandaditos-sierra-bot.onrender.com';
+        const RENDER_URL_CFG = 'https://mandaditos-sierra-bot(punto)onrender(punto)com';
         const r = await fetch(`${RENDER_URL_CFG}/api/config-zonas`, { signal: AbortSignal.timeout(6000) }).then(res => res.json());
         if (!r || !r.ok) return;
         document.getElementById('kmA').value = r.KM_LIMITE_ZONA_A;
@@ -477,9 +477,51 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
           CENTRO = [Number(r.CENTRO_LAT), Number(r.CENTRO_LON)];
           marcadorCentro.setLatLng(CENTRO).setPopupContent(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`);
         }
+        ['A', 'B', 'C'].forEach((k) => {
+          const raw = r[`POLIGONO_${k}`];
+          if (raw) {
+            try {
+              const pts = typeof raw === 'string' ? JSON.parse(raw) : raw;
+              if (Array.isArray(pts) && pts.length >= 3) {
+                dibujarZona(k, pts);
+              }
+            } catch (e) {}
+          }
+        });
       } catch (e) {}
     }
     cargarConfigDesdeSheets();
+
+    async function guardarPoligonosEnSheets() {
+      const salida = document.getElementById('salida');
+      if (!zonas.A || !zonas.B || !zonas.C) {
+        alert('Primero genera o carga las 3 zonas (A, B y C) en el mapa.');
+        return;
+      }
+      salida.value = '⏳ Guardando polígonos A, B y C en Google Sheets...';
+      try {
+        const RENDER_URL = 'https://mandaditos-sierra-bot(punto)onrender(punto)com';
+        const payload = {
+          POLIGONO_A: zonas.A.pts,
+          POLIGONO_B: zonas.B.pts,
+          POLIGONO_C: zonas.C.pts
+        };
+        const resp = await fetch(`${RENDER_URL}/api/guardar-poligonos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          salida.value = '✅ ¡Polígonos A, B y C guardados directamente en Google Sheets (Config_Sistema)!\nYa están activos tanto en el editor como en tu bot de WhatsApp.';
+        } else {
+          salida.value = '❌ Error al guardar en Sheets: ' + (data.error || resp.status);
+        }
+      } catch (e) {
+        salida.value = '❌ No se pudo conectar con Render: ' + e.message;
+      }
+    }
+
 
     function leerTarifasSim() {
       return {
