@@ -17,20 +17,20 @@ map.on('contextmenu', (e) => {
   generarBases();
 });
 
-const osmLayer = L.tileLayer('https://' + 'tile(punto)openstreetmap(punto)org/{z}/{x}/{y}.png', {
+const osmLayer = L.tileLayer('https://' + 'tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: 'OpenStreetMap'
 });
-const topoLayer = L.tileLayer('https://' + 'a(punto)tile(punto)opentopomap(punto)org/{z}/{x}/{y}.png', {
+const topoLayer = L.tileLayer('https://' + 'a.tile.opentopomap.org/{z}/{x}/{y}.png', {
   maxZoom: 17,
   attribution: 'OpenTopoMap (Curvas de Nivel)'
 }).addTo(map);
-const googleSatLayer = L.tileLayer('https://' + 'mt1(punto)google(punto)com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+const googleSatLayer = L.tileLayer('https://' + 'mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
   maxNativeZoom: 19,
   maxZoom: 20,
   attribution: 'Google Satélite'
 });
-const satLayer = L.tileLayer('https://' + 'server(punto)arcgisonline(punto)com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+const satLayer = L.tileLayer('https://' + 'server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
   maxNativeZoom: 16,
   maxZoom: 20,
   attribution: 'Satélite Esri'
@@ -288,7 +288,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let coordsCalle = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
   try {
-    const urlOsrm = `https://router(punto)project-osrm(punto)org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+    const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
     const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
     const rOsrm = await resp.json();
     const ruta = rOsrm.routes && rOsrm.routes[0];
@@ -318,7 +318,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let desMax = 0;
   let fuenteAlt = 'Sin dato';
   try {
-    const RENDER_URL = 'https://mandaditos-sierra-bot(punto)onrender(punto)com';
+    const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
     const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
     const rElev = await fetch(`${RENDER_URL}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json());
     if (rElev.ok) {
