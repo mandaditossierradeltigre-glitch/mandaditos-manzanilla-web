@@ -453,7 +453,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
 
     async function cargarConfigDesdeSheets() {
       try {
-        const RENDER_URL_CFG = 'https://mandaditos-sierra-bot(punto)onrender(punto)com';
+        const RENDER_URL_CFG = 'https://mandaditos-sierra-bot.onrender.com';
         const r = await fetch(`${RENDER_URL_CFG}/api/config-zonas`, { signal: AbortSignal.timeout(6000) }).then(res => res.json());
         if (!r || !r.ok) return;
         document.getElementById('kmA').value = r.KM_LIMITE_ZONA_A;
@@ -500,7 +500,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
       }
       salida.value = '⏳ Guardando polígonos A, B y C en Google Sheets...';
       try {
-        const RENDER_URL = 'https://mandaditos-sierra-bot(punto)onrender(punto)com';
+        const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
         const payload = {
           POLIGONO_A: zonas.A.pts,
           POLIGONO_B: zonas.B.pts,
