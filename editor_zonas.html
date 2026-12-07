@@ -600,7 +600,7 @@
       let coords = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
       try {
-        const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+        const urlOsrm = `https://project-osrm.org{CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
         const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
         const rOsrm = await resp.json();
         const ruta = rOsrm.routes && rOsrm.routes[0];
@@ -628,7 +628,7 @@
 
       if (altInegi === null || altInegi === undefined) {
         try {
-          const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
+          const RENDER_URL = 'https://onrender.com';
           const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
           const rElev = await fetch(`${RENDER_URL}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json());
           if (rElev.ok) {
@@ -638,35 +638,28 @@
         } catch (e) {}
       }
 
-      if (desMax > DESNIVEL_MAX_ZONA_C) return { ok: false, motivo: `Desnivel excedido (±${Math.round(desMax)} m > ${DESNIVEL_MAX_ZONA_C} m)`, distKm, desMax: Math.round(desMax), coords };
+      if (desMax > DESNIVEL_MAX_ZONA_C) {
+        return { ok: false, motivo: `Desnivel excedido (±${Math.round(desMax)} m > ${DESNIVEL_MAX_ZONA_C} m)`, distKm, desMax: Math.round(desMax), coords };
+      }
 
       const orden = { A: 1, B: 2, C: 3 };
       let zonaFinal = 'A';
-      let motivoSubida = 'Polígono A';
       for (const pt of muestra) {
         let zp = 'FUERA';
         if (zonas.A && puntoEnPolyINEGI(pt[0], pt[1], zonas.A.pts)) zp = 'A';
         else if (zonas.B && puntoEnPolyINEGI(pt[0], pt[1], zonas.B.pts)) zp = 'B';
         else if (zonas.C && puntoEnPolyINEGI(pt[0], pt[1], zonas.C.pts)) zp = 'C';
         if (zp === 'FUERA') return { ok: false, motivo: 'Ruta cruza fuera de Zona C', distKm, desMax: Math.round(desMax), coords };
-        if (orden[zp] > orden[zonaFinal]) {
-          zonaFinal = zp;
-          motivoSubida = `Ruta toca Zona ${zp} (${pt[0].toFixed(5)}, ${pt[1].toFixed(5)})`;
-        }
+        if (orden[zp] > orden[zonaFinal]) zonaFinal = zp;
       }
 
-      if (desMax > DESNIVEL_MAX_ZONA_B && orden['C'] > orden[zonaFinal]) {
-        zonaFinal = 'C';
-        motivoSubida = `Desnivel > ${DESNIVEL_MAX_ZONA_B}m`;
-      } else if (desMax > DESNIVEL_MAX_ZONA_A && orden['B'] > orden[zonaFinal]) {
-        zonaFinal = 'B';
-        motivoSubida = `Desnivel > ${DESNIVEL_MAX_ZONA_A}m`;
-      }
+      const banderazo = 25;
+      const costoDist = distKm * 5.0;
+      const costoAlt = desMax * 0.50;
+      const costo = Math.max(30, Math.round(banderazo + costoDist + costoAlt));
+      const desglose = `$${banderazo} base + $${costoDist.toFixed(1)} dist + $${costoAlt.toFixed(1)} alt`;
 
-      const t = leerTarifasSim()[zonaFinal];
-      const kmExtra = Math.max(0, distKm - t.km);
-      const costo = Math.round(t.base + kmExtra * t.ext);
-      return { ok: true, zona: zonaFinal, motivoSubida, costo, distKm, desMax: Math.round(desMax), fuenteAlt, coords };
+      return { ok: true, zona: zonaFinal, costo, desglose, distKm, desMax: Math.round(desMax), fuenteAlt, coords };
     }
 
     async function cotizarEnCoordenada(lat, lon) {
@@ -679,15 +672,10 @@
       if (!res.ok) {
         pop.setContent(`⛔ <b>Fuera de Cobertura</b><br>${res.motivo}<br>Distancia: ${res.distKm || '?'} km`);
       } else {
-        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br>Causa: <b>${res.motivoSubida}</b>`);
+        pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b> | Desnivel: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br><small>${res.desglose}</small>`);
       }
     }
-    map.on('click', (e) => {
-      const cb = document.getElementById('modoCotizarClic');
-      if (e.originalEvent.shiftKey || (cb && cb.checked)) {
-        cotizarEnCoordenada(e.latlng.lat, e.latlng.lng);
-      }
-    });
+
 
     function alternarModoClic() {
       const activo = document.getElementById('modoCotizarClic').checked;
