@@ -521,13 +521,13 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
     }
     cargarConfigDesdeSheets();
 
-        async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
+    async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
       const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
       let distKm = 0;
       let coords = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
       try {
-        const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+        const urlOsrm = `https://project-osrm.org{CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
         const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
         const rOsrm = await resp.json();
         const ruta = rOsrm.routes && rOsrm.routes[0];
@@ -555,7 +555,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
 
       if (altInegi === null || altInegi === undefined) {
         try {
-          const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
+          const RENDER_URL = 'https://onrender.com';
           const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
           const rElev = await fetch(`${RENDER_URL}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json());
           if (rElev.ok) {
@@ -609,4 +609,3 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
         pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Distancia real: <b>${res.distKm} km</b><br>Desnivel máx. ruta: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br>Causa: <b>${res.motivoSubida}</b>`);
       }
     }
-
