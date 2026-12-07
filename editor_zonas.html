@@ -600,7 +600,7 @@
       let coords = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
       try {
-        const urlOsrm = `https://project-osrm.org{CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+        const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
         const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
         const rOsrm = await resp.json();
         const ruta = rOsrm.routes && rOsrm.routes[0];
@@ -628,7 +628,7 @@
 
       if (altInegi === null || altInegi === undefined) {
         try {
-          const RENDER_URL = 'https://onrender.com';
+          const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
           const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
           const rElev = await fetch(`${RENDER_URL}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json());
           if (rElev.ok) {
@@ -676,6 +676,12 @@
       }
     }
 
+    map.on('click', (e) => {
+      const cb = document.getElementById('modoCotizarClic');
+      if (e.originalEvent.shiftKey || (cb && cb.checked)) {
+        cotizarEnCoordenada(e.latlng.lat, e.latlng.lng);
+      }
+    });
 
     function alternarModoClic() {
       const activo = document.getElementById('modoCotizarClic').checked;
@@ -703,11 +709,11 @@
         L.circleMarker([lat, lon], { radius: 8, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
           .bindTooltip(`${nom}: ${etiqueta}`, { permanent: true, direction: 'top', className: 'etiq-tarifa' })
           .bindPopup(res.ok
-            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel SRTM: ±${res.desMax} m`
+            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel SRTM: ±${res.desMax} m<br><small>${res.desglose}</small>`
             : `<b>${nom}</b><br>⛔ ${res.motivo} (${res.distKm || '?'} km)`)
           .addTo(capaINEGI);
         lineas.push(res.ok
-          ? `• ${nom}: $${res.costo} | Zona ${res.zona} | ${res.distKm} km | ±${res.desMax} m`
+          ? `• ${nom}: $${res.costo} | Zona ${res.zona} | ${res.distKm} km | ±${res.desMax} m (${res.desglose})`
           : `• ${nom}: ⛔ ${res.motivo} (${res.distKm || '?'} km)`);
       }
       salida.value = `📊 SIMULACIÓN DE TARIFAS (${dentro.length} localidades):\n\n` + lineas.join('\n');
