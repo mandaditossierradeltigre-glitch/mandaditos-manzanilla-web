@@ -542,7 +542,7 @@
 
     async function cargarConfigDesdeSheets() {
       try {
-        const RENDER_URL = 'https://mandaditos-sierra-bot-onrender-com';
+        const RENDER_URL = 'https://mandaditos-sierra-bot-onrender.com';
         const d = await fetch(`${RENDER_URL}/api/config-zonas`, { signal: AbortSignal.timeout(5000) }).then(r => r.json());
         if (d.ok) {
           document.getElementById('tA_base').value = d.TARIFA_A_BASE;
