@@ -442,9 +442,11 @@
     let DESNIVEL_MAX_ZONA_C = 180;
 
     async function cargarConfigDesdeSheets() {
+      const salida = document.getElementById('salida');
+      if (salida) salida.value = '⏳ Cargando polígonos y tarifas desde Google Sheets...';
       try {
         const RENDER_URL_CFG = 'https://mandaditos-sierra-bot.onrender.com';
-        const r = await fetch(`${RENDER_URL_CFG}/api/config-zonas`, { signal: AbortSignal.timeout(6000) }).then(res => res.json());
+        const r = await fetch(`${RENDER_URL_CFG}/api/config-zonas`, { signal: AbortSignal.timeout(30000) }).then(res => res.json());
         if (!r || !r.ok) return;
         document.getElementById('kmA').value = r.KM_LIMITE_ZONA_A;
         document.getElementById('kmB').value = r.KM_LIMITE_ZONA_B;
@@ -467,20 +469,31 @@
           CENTRO = [Number(r.CENTRO_LAT), Number(r.CENTRO_LON)];
           marcadorCentro.setLatLng(CENTRO).setPopupContent(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`);
         }
-        ['A', 'B', 'C'].forEach((k) => {
+        const coloresZonas = { C: '#ef4444', B: '#f59e0b', A: '#22c55e' };
+        let cargoAlgoSheets = false;
+        ['C', 'B', 'A'].forEach((k) => {
           const raw = r[`POLIGONO_${k}`];
           if (raw) {
             try {
               const pts = typeof raw === 'string' ? JSON.parse(raw) : raw;
               if (Array.isArray(pts) && pts.length >= 3) {
-                dibujarZona(k, pts);
+                crearPoligonoDesdePuntos(k, pts, coloresZonas[k]);
+                cargoAlgoSheets = true;
               }
             } catch (e) {}
           }
         });
-      } catch (e) {}
+        if (cargoAlgoSheets) {
+          actualizarTexto();
+        } else if (salida) {
+          salida.value = 'ℹ️ Sin polígonos guardados en Google Sheets. Usa "Generar Zonas Base".';
+        }
+      } catch (e) {
+        if (salida) salida.value = '⚠️ Error cargando desde Sheets: ' + e.message;
+      }
     }
     cargarConfigDesdeSheets();
+
 
     async function guardarPoligonosEnSheets() {
       const salida = document.getElementById('salida');
