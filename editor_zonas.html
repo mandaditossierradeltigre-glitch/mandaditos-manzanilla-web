@@ -96,17 +96,23 @@
       generarBases();
     });
 
-    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const osmLayer = L.tileLayer('https://' + 'tile.openstreetmap' + '.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: 'OpenStreetMap'
     });
-    const googleSatLayer = L.tileLayer('https://' + 'mt1(punto)google(punto)com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+
+    const topoLayer = L.tileLayer('https://' + 'a.tile.opentopomap' + '.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: 'OpenTopoMap (Curvas de Nivel)'
+    }).addTo(map);
+
+    const googleSatLayer = L.tileLayer('https://' + 'mt1.google' + '.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
       maxNativeZoom: 19,
       maxZoom: 20,
       attribution: 'Google Satélite'
     });
 
-    const satLayer = L.tileLayer('https://' + 'server(punto)arcgisonline(punto)com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    const satLayer = L.tileLayer('https://' + 'server.arcgisonline' + '.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxNativeZoom: 16,
       maxZoom: 20,
       attribution: 'Satélite Esri'
@@ -118,6 +124,7 @@
       '🛰️ Google Satélite (Brechas)': googleSatLayer,
       '🛰️ Satélite Esri': satLayer
     }).addTo(map);
+
 
 
     let zonas = { A: null, B: null, C: null };
