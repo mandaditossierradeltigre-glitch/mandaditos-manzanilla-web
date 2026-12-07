@@ -100,12 +100,14 @@
       maxZoom: 19,
       attribution: 'OpenStreetMap'
     });
-    const topoLayer = L.tileLayer('https://a.tile.opentopomap.org/{z}/{x}/{y}.png', {
-      maxZoom: 17,
-      attribution: 'OpenTopoMap (Curvas de Nivel)'
-    }).addTo(map);
-    const satLayer = L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', {
-      maxNativeZoom: 18,
+    const googleSatLayer = L.tileLayer('https://' + 'mt1(punto)google(punto)com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      maxNativeZoom: 19,
+      maxZoom: 20,
+      attribution: 'Google Satélite'
+    });
+
+    const satLayer = L.tileLayer('https://' + 'server(punto)arcgisonline(punto)com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 16,
       maxZoom: 20,
       attribution: 'Satélite Esri'
     });
@@ -113,8 +115,10 @@
     L.control.layers({
       '🏔️ Curvas de Nivel (Topo)': topoLayer,
       '🗺️ Calles (OSM)': osmLayer,
-      '🛰️ Satélite (Brechas)': satLayer
+      '🛰️ Google Satélite (Brechas)': googleSatLayer,
+      '🛰️ Satélite Esri': satLayer
     }).addTo(map);
+
 
     let zonas = { A: null, B: null, C: null };
     let brechasLista = [];
