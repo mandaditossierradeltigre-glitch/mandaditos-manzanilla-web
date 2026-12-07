@@ -20,11 +20,12 @@ map.on('contextmenu', (e) => {
 const osmLayer = L.tileLayer('https://' + 'tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: 'OpenStreetMap'
-});
+}).addTo(map);
 const topoLayer = L.tileLayer('https://' + 'a.tile.opentopomap.org/{z}/{x}/{y}.png', {
   maxZoom: 17,
   attribution: 'OpenTopoMap (Curvas de Nivel)'
-}).addTo(map);
+});
+
 const googleSatLayer = L.tileLayer('https://' + 'mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
   maxNativeZoom: 19,
   maxZoom: 20,
