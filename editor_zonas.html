@@ -494,6 +494,10 @@
     let DESNIVEL_MAX_ZONA_A = 55;
     let DESNIVEL_MAX_ZONA_B = 120;
     let DESNIVEL_MAX_ZONA_C = 180;
+    let TARIFA_BANDERAZO = 25;
+    let COSTO_POR_KM = 5.0;
+    let COSTO_METRO_DESNIVEL = 0.50;
+    let TARIFA_MINIMA_GLOBAL = 30;
 
     async function cargarConfigDesdeSheets() {
       const salida = document.getElementById('salida');
@@ -519,6 +523,11 @@
         DESNIVEL_MAX_ZONA_A = r.DESNIVEL_MAX_ZONA_A;
         DESNIVEL_MAX_ZONA_B = r.DESNIVEL_MAX_ZONA_B;
         DESNIVEL_MAX_ZONA_C = r.DESNIVEL_MAX_ZONA_C;
+        if (r.TARIFA_BANDERAZO !== undefined) TARIFA_BANDERAZO = Number(r.TARIFA_BANDERAZO);
+        if (r.COSTO_POR_KM !== undefined) COSTO_POR_KM = Number(r.COSTO_POR_KM);
+        if (r.COSTO_METRO_DESNIVEL !== undefined) COSTO_METRO_DESNIVEL = Number(r.COSTO_METRO_DESNIVEL);
+        if (r.TARIFA_MINIMA_GLOBAL !== undefined) TARIFA_MINIMA_GLOBAL = Number(r.TARIFA_MINIMA_GLOBAL);
+
         if (r.CENTRO_LAT && r.CENTRO_LON) {
           CENTRO = [Number(r.CENTRO_LAT), Number(r.CENTRO_LON)];
           marcadorCentro.setLatLng(CENTRO).setPopupContent(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`);
@@ -653,10 +662,10 @@
         if (orden[zp] > orden[zonaFinal]) zonaFinal = zp;
       }
 
-      const banderazo = 25;
-      const costoDist = distKm * 5.0;
-      const costoAlt = desMax * 0.50;
-      const costo = Math.max(30, Math.round(banderazo + costoDist + costoAlt));
+      const banderazo = TARIFA_BANDERAZO;
+      const costoDist = distKm * COSTO_POR_KM;
+      const costoAlt = desMax * COSTO_METRO_DESNIVEL;
+      const costo = Math.max(TARIFA_MINIMA_GLOBAL, Math.round(banderazo + costoDist + costoAlt));
       const desglose = `$${banderazo} base + $${costoDist.toFixed(1)} dist + $${costoAlt.toFixed(1)} alt`;
 
       return { ok: true, zona: zonaFinal, costo, desglose, distKm, desMax: Math.round(desMax), fuenteAlt, coords };
