@@ -444,7 +444,41 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
         `🔴 ZONA C (${grupos.C.length}):\n${fmt(grupos.C)}\n\n` +
         `⛔ FUERA DE COBERTURA (${grupos.FUERA.length}):\n${fmt(grupos.FUERA)}`;
     }
-      let capaRutaSim = L.layerGroup().addTo(map);
+       let capaRutaSim = L.layerGroup().addTo(map);
+    let ALTITUD_BASE_MSNM = 2060;
+    let DESNIVEL_MAX_ZONA_A = 55;
+    let DESNIVEL_MAX_ZONA_B = 120;
+    let DESNIVEL_MAX_ZONA_C = 180;
+
+    async function cargarConfigDesdeSheets() {
+      try {
+        const RENDER_URL_CFG = 'https://mandaditos-sierra-bot.onrender.com';
+        const r = await fetch(`${RENDER_URL_CFG}/api/config-zonas`, { signal: AbortSignal.timeout(6000) }).then(res => res.json());
+        if (!r || !r.ok) return;
+        document.getElementById('kmA').value = r.KM_LIMITE_ZONA_A;
+        document.getElementById('kmB').value = r.KM_LIMITE_ZONA_B;
+        document.getElementById('kmC').value = r.KM_LIMITE_ZONA_C;
+        document.getElementById('tA_base').value = r.TARIFA_A_BASE;
+        document.getElementById('tA_km').value = r.TARIFA_A_KM;
+        document.getElementById('tA_ext').value = r.TARIFA_A_EXTRA;
+        document.getElementById('tB_base').value = r.TARIFA_B_BASE;
+        document.getElementById('tB_km').value = r.TARIFA_B_KM;
+        document.getElementById('tB_ext').value = r.TARIFA_B_EXTRA;
+        document.getElementById('tC_base').value = r.TARIFA_C_BASE;
+        document.getElementById('tC_km').value = r.TARIFA_C_KM;
+        document.getElementById('tC_ext').value = r.TARIFA_C_EXTRA;
+        document.getElementById('kmMaxCarr').value = r.KM_MAX_CARRETERA;
+        ALTITUD_BASE_MSNM = r.ALTITUD_BASE_MSNM;
+        DESNIVEL_MAX_ZONA_A = r.DESNIVEL_MAX_ZONA_A;
+        DESNIVEL_MAX_ZONA_B = r.DESNIVEL_MAX_ZONA_B;
+        DESNIVEL_MAX_ZONA_C = r.DESNIVEL_MAX_ZONA_C;
+        if (r.CENTRO_LAT && r.CENTRO_LON) {
+          CENTRO = [Number(r.CENTRO_LAT), Number(r.CENTRO_LON)];
+          marcadorCentro.setLatLng(CENTRO).setPopupContent(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`);
+        }
+      } catch (e) {}
+    }
+    cargarConfigDesdeSheets();
 
     function leerTarifasSim() {
       return {
@@ -454,7 +488,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
       };
     }
 
-        async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
+    async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
       const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
       let distKm = 0;
       let coords = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
@@ -483,7 +517,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
       const paso = Math.max(1, Math.floor(coords.length / 25));
       const muestra = coords.filter((_, i) => i % paso === 0);
 
-      let desMax = (altInegi !== null && altInegi !== undefined) ? Math.abs(altInegi - 2060) : 0;
+      let desMax = (altInegi !== null && altInegi !== undefined) ? Math.abs(altInegi - ALTITUD_BASE_MSNM) : 0;
       let fuenteAlt = (altInegi !== null && altInegi !== undefined) ? 'INEGI' : 'Sin dato';
 
       if (altInegi === null || altInegi === undefined) {
@@ -497,8 +531,8 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
           }
         } catch (e) {}
       }
-          
-      if (desMax > 180) return { ok: false, motivo: `Desnivel excedido (±${Math.round(desMax)} m > 180 m)`, distKm, desMax: Math.round(desMax), coords };
+
+      if (desMax > DESNIVEL_MAX_ZONA_C) return { ok: false, motivo: `Desnivel excedido (±${Math.round(desMax)} m > ${DESNIVEL_MAX_ZONA_C} m)`, distKm, desMax: Math.round(desMax), coords };
 
       const orden = { A: 1, B: 2, C: 3 };
       let zonaFinal = 'A';
@@ -511,15 +545,14 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
         if (orden[zp] > orden[zonaFinal]) zonaFinal = zp;
       }
 
-      if (desMax > 120 && orden['C'] > orden[zonaFinal]) zonaFinal = 'C';
-      else if (desMax > 55 && orden['B'] > orden[zonaFinal]) zonaFinal = 'B';
+      if (desMax > DESNIVEL_MAX_ZONA_B && orden['C'] > orden[zonaFinal]) zonaFinal = 'C';
+      else if (desMax > DESNIVEL_MAX_ZONA_A && orden['B'] > orden[zonaFinal]) zonaFinal = 'B';
 
       const t = leerTarifasSim()[zonaFinal];
       const kmExtra = Math.max(0, distKm - t.km);
       const costo = Math.round(t.base + kmExtra * t.ext);
       return { ok: true, zona: zonaFinal, costo, distKm, desMax: Math.round(desMax), fuenteAlt, coords };
     }
-
 
     async function cotizarEnCoordenada(lat, lon) {
       capaRutaSim.clearLayers();
@@ -568,7 +601,7 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
         L.circleMarker([lat, lon], { radius: 8, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
           .bindTooltip(`${nom}: ${etiqueta}`, { permanent: true, direction: 'top', className: 'etiq-tarifa' })
           .bindPopup(res.ok
-            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel INEGI: ±${res.desMax} m`
+            ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (Zona ${res.zona})<br>Ruta: ${res.distKm} km | Desnivel SRTM: ±${res.desMax} m`
             : `<b>${nom}</b><br>⛔ ${res.motivo} (${res.distKm || '?'} km)`)
           .addTo(capaINEGI);
         lineas.push(res.ok
@@ -577,7 +610,6 @@ const GUARDADA_C = [[20.062553,-103.173755],[20.062331,-103.171277],[20.062129,-
       }
       salida.value = `📊 SIMULACIÓN DE TARIFAS (${dentro.length} localidades):\n\n` + lineas.join('\n');
     }
-    
   </script>
 </body>
 </html>
