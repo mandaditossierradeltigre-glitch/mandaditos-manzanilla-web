@@ -173,6 +173,40 @@
       zonas[clave] = { pts, poly, markers };
     }
 
+    function crearPoligonoDesdePuntos(clave, pts, color) {
+      if (zonas[clave]) {
+        map.removeLayer(zonas[clave].poly);
+        zonas[clave].markers.forEach(m => map.removeLayer(m));
+      }
+      const copiaPts = pts.map(p => [Number(p[0]), Number(p[1])]);
+      const poly = L.polygon(copiaPts, { color, fillColor: color, fillOpacity: 0.16, weight: 2.5 }).addTo(map);
+      const markers = [];
+
+      copiaPts.forEach((pt, idx) => {
+        const mk = L.marker(pt, {
+          draggable: true,
+          icon: L.divIcon({
+            className: '',
+            html: `<div style="width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid ${color};box-shadow:0 0 4px #000;"></div>`,
+            iconSize:,
+            iconAnchor: [5, 5]
+          })
+        }).addTo(map);
+
+        mk.on('drag', (e) => {
+          const ll = e.target.getLatLng();
+          copiaPts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+          poly.setLatLngs(copiaPts);
+          actualizarTexto();
+        });
+
+        markers.push(mk);
+      });
+
+      zonas[clave] = { poly, markers, pts: copiaPts };
+      alternarModoClic();
+    }
+
     function crearPoligonoEditable(clave, radioKm, color) {
       const pts = [];
       const n = 20;
@@ -183,31 +217,6 @@
         pts.push([Number((CENTRO[0] + dLat).toFixed(6)), Number((CENTRO[1] + dLon).toFixed(6))]);
       }
       crearPoligonoDesdePuntos(clave, pts, color);
-    }
-
-        function cargarDesdeTexto() {
-      var txt = document.getElementById('salida').value || '';
-      function extraer(nombre) {
-        var pos = txt.indexOf(nombre);
-        if (pos === -1) return null;
-        var ini = txt.indexOf('[[', pos);
-        var fin = txt.indexOf(']]', ini);
-        if (ini === -1 || fin === -1) return null;
-        try { return JSON.parse(txt.slice(ini, fin + 2)); } catch (e) { return null; }
-      }
-      var pC = extraer('POLIGONO_ZONA_C');
-      var pB = extraer('POLIGONO_ZONA_B');
-      var pA = extraer('POLIGONO_ZONA_A');
-      var n = 0;
-      if (pC && pC.length >= 3) { crearPoligonoDesdePuntos('C', pC, '#ef4444'); n++; }
-      if (pB && pB.length >= 3) { crearPoligonoDesdePuntos('B', pB, '#f59e0b'); n++; }
-      if (pA && pA.length >= 3) { crearPoligonoDesdePuntos('A', pA, '#22c55e'); n++; }
-      if (n > 0) {
-        actualizarTexto();
-        alert('Listo: ' + n + ' zona(s) cargadas.');
-      } else {
-        alert('Pega primero POLIGONO_ZONA_A, B o C en el cuadro.');
-      }
     }
 
     function generarBases() {
@@ -260,6 +269,7 @@
         alert('⚠️ Error leyendo el formato: ' + e.message);
       }
     }
+
 
     function puntoEnPolyJS(lat, lon, poly) {
 
