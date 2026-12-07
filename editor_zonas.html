@@ -182,31 +182,69 @@
       const poly = L.polygon(copiaPts, { color, fillColor: color, fillOpacity: 0.16, weight: 2.5 }).addTo(map);
       const markers = [];
 
-      copiaPts.forEach((pt, idx) => {
-        const mk = L.marker(pt, {
-          draggable: true,
-          icon: L.divIcon({
-            className: '',
-            html: `<div style="width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid ${color};box-shadow:0 0 4px #000;"></div>`,
-            iconSize: new L.Point(11, 11),
+      function refrescarMarcadores() {
+        markers.forEach(m => map.removeLayer(m));
+        markers.length = 0;
+        copiaPts.forEach((pt, idx) => {
+          const mk = L.marker(pt, {
+            draggable: true,
+            icon: L.divIcon({
+              className: '',
+              html: `<div style="width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid ${color};box-shadow:0 0 4px #000;"></div>`,
+              iconSize: new L.Point(11, 11),
+              iconAnchor: new L.Point(5, 5)
+            })
+          }).addTo(map);
 
-            iconAnchor: [5, 5]
-          })
-        }).addTo(map);
+          mk.on('drag', (e) => {
+            const ll = e.target.getLatLng();
+            copiaPts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+            poly.setLatLngs(copiaPts);
+            actualizarTexto();
+          });
 
-        mk.on('drag', (e) => {
-          const ll = e.target.getLatLng();
-          copiaPts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
-          poly.setLatLngs(copiaPts);
-          actualizarTexto();
+          mk.on('contextmenu', () => {
+            if (copiaPts.length > 3) {
+              copiaPts.splice(idx, 1);
+              poly.setLatLngs(copiaPts);
+              refrescarMarcadores();
+              actualizarTexto();
+            }
+          });
+
+          markers.push(mk);
         });
+      }
 
-        markers.push(mk);
+      poly.on('click', (e) => {
+        const cb = document.getElementById('modoCotizarClic');
+        if (e.originalEvent.shiftKey || (cb && cb.checked)) return;
+        L.DomEvent.stopPropagation(e);
+        const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+        let mejorIdx = 0;
+        let minDist = Infinity;
+        for (let i = 0; i < copiaPts.length; i++) {
+          const a = copiaPts[i];
+          const b = copiaPts[(i + 1) % copiaPts.length];
+          const midLat = (a[0] + b[0]) / 2;
+          const midLon = (a[1] + b[1]) / 2;
+          const d = Math.hypot(nuevo[0] - midLat, nuevo[1] - midLon);
+          if (d < minDist) {
+            minDist = d;
+            mejorIdx = i + 1;
+          }
+        }
+        copiaPts.splice(mejorIdx, 0, nuevo);
+        poly.setLatLngs(copiaPts);
+        refrescarMarcadores();
+        actualizarTexto();
       });
 
+      refrescarMarcadores();
       zonas[clave] = { poly, markers, pts: copiaPts };
       alternarModoClic();
     }
+
 
     function crearPoligonoEditable(clave, radioKm, color) {
       const pts = [];
