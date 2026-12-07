@@ -18,6 +18,11 @@ async function cargarConfigDesdeSheets() {
     if (r.COSTO_POR_KM !== undefined) COSTO_POR_KM = Number(r.COSTO_POR_KM);
     if (r.COSTO_KM_BRECHA !== undefined) COSTO_KM_BRECHA = Number(r.COSTO_KM_BRECHA);
     if (r.COSTO_METRO_DESNIVEL !== undefined) COSTO_METRO_DESNIVEL = Number(r.COSTO_METRO_DESNIVEL);
+    if (document.getElementById('inBanderazo')) document.getElementById('inBanderazo').value = TARIFA_BANDERAZO;
+    if (document.getElementById('inCostoKm')) document.getElementById('inCostoKm').value = COSTO_POR_KM;
+    if (document.getElementById('inCostoBrecha')) document.getElementById('inCostoBrecha').value = COSTO_KM_BRECHA;
+    if (document.getElementById('inCostoAlt')) document.getElementById('inCostoAlt').value = COSTO_METRO_DESNIVEL;
+
     if (r.TARIFA_MINIMA_GLOBAL !== undefined) TARIFA_MINIMA_GLOBAL = Number(r.TARIFA_MINIMA_GLOBAL);
 
     if (r.CENTRO_LAT && r.CENTRO_LON) {
