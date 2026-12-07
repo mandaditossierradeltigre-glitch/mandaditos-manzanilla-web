@@ -551,33 +551,6 @@
       ALTITUD_BASE_MSNM: 2060
     };
 
-    async function cargarConfigDesdeSheets() {
-      try {
-        const RENDER_URL = 'https://mandaditos-sierra-bot-onrender.com';
-        const d = await fetch(`${RENDER_URL}/api/config-zonas`, { signal: AbortSignal.timeout(5000) }).then(r => r.json());
-        if (d.ok) {
-          document.getElementById('tA_base').value = d.TARIFA_A_BASE;
-          document.getElementById('tA_km').value = d.TARIFA_A_KM;
-          document.getElementById('tA_ext').value = d.TARIFA_A_EXTRA;
-          document.getElementById('tB_base').value = d.TARIFA_B_BASE;
-          document.getElementById('tB_km').value = d.TARIFA_B_KM;
-          document.getElementById('tB_ext').value = d.TARIFA_B_EXTRA;
-          document.getElementById('tC_base').value = d.TARIFA_C_BASE;
-          document.getElementById('tC_km').value = d.TARIFA_C_KM;
-          document.getElementById('tC_ext').value = d.TARIFA_C_EXTRA;
-          document.getElementById('kmA').value = d.KM_LIMITE_ZONA_A;
-          document.getElementById('kmB').value = d.KM_LIMITE_ZONA_B;
-          document.getElementById('kmC').value = d.KM_LIMITE_ZONA_C;
-          document.getElementById('kmMaxCarr').value = d.KM_MAX_CARRETERA;
-          CFG_SHEETS.DESNIVEL_MAX_ZONA_A = Number(d.DESNIVEL_MAX_ZONA_A);
-          CFG_SHEETS.DESNIVEL_MAX_ZONA_B = Number(d.DESNIVEL_MAX_ZONA_B);
-          CFG_SHEETS.DESNIVEL_MAX_ZONA_C = Number(d.DESNIVEL_MAX_ZONA_C);
-          CFG_SHEETS.ALTITUD_BASE_MSNM = Number(d.ALTITUD_BASE_MSNM);
-        }
-      } catch (e) {}
-    }
-    cargarConfigDesdeSheets();
-
     async function cotizarPuntoReal(latDest, lonDest, altInegi = null) {
       const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
       let distKm = 0;
