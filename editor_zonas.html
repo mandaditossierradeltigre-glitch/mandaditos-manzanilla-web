@@ -203,16 +203,21 @@
             actualizarTexto();
           });
 
-          mk.on('contextmenu', () => {
+          const borrarVertice = (e) => {
+            if (e) L.DomEvent.stopPropagation(e);
             if (copiaPts.length > 3) {
               copiaPts.splice(idx, 1);
               poly.setLatLngs(copiaPts);
               refrescarMarcadores();
               actualizarTexto();
             }
-          });
+          };
+
+          mk.on('dblclick', borrarVertice);
+          mk.on('contextmenu', borrarVertice);
 
           markers.push(mk);
+
         });
       }
 
