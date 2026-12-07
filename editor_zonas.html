@@ -39,11 +39,14 @@
     </div>
 
     <div class="grupo">
-      <button type="button" class="btn-copy" style="background:#16a34a;" onclick="guardarPoligonosEnSheets()">💾 Guardar Polígonos en Google Sheets</button>
+      <button type="button" class="btn-copy" style="background:#16a34a;" onclick="guardarPoligonosEnSheets💾 Guardar Polígonos y Brechas en Sheets</button>
       <button class="btn-copy" onclick="copiarCodigo()">📋 Copiar Código para zonas.py</button>
       <button type="button" class="btn-gen" onclick="cargarDesdeTexto()">📥 Cargar Polígonos Pegados</button>
       <button type="button" class="btn-gen" style="background:#7c3aed;" onclick="listarLocalidadesPorZona()">🏘️ Listar Localidades por Zona</button>
       <button type="button" class="btn-gen" style="background:#0d9488;" onclick="mostrarLocalidadesINEGI()">📍 Ver 31 Localidades INEGI</button>
+      <button type="button" class="btn-gen" style="background:#d97706;" id="btnBrecha" onclick="alternarModoBrecha()">🛤️ Dibujar Nueva Brecha</button>
+      <button type="button" class="btn-gen" style="background:#991b1b;" onclick="borrarUltimaBrecha()">🗑️ Borrar Última Brecha</button>
+
     </div>
 
     <div class="grupo">
@@ -100,77 +103,84 @@
       maxZoom: 17,
       attribution: 'OpenTopoMap (Curvas de Nivel)'
     }).addTo(map);
-    const satLayer = L.tileLayer('https://' + 'server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
+    const satLayer = L.tileLayer('https://' + 'https://arcgisonline.com{z}/{y}/{x}', {
+      maxNativeZoom: 18,
+      maxZoom: 20,
       attribution: 'Satélite Esri'
     });
 
     L.control.layers({
       '🏔️ Curvas de Nivel (Topo)': topoLayer,
       '🗺️ Calles (OSM)': osmLayer,
-      '🛰️ Satélite': satLayer
+      '🛰️ Satélite (Brechas)': satLayer
     }).addTo(map);
 
-
-    L.control.layers({ '🏔️ Curvas de Nivel (Topo)': topoLayer, '🗺️ Calles (OSM)': osmLayer }).addTo(map);
-
     let zonas = { A: null, B: null, C: null };
+    let brechasLista = [];
+    let dibujandoBrecha = false;
+    let brechaActualPts = [];
+    let brechaActualLinea = null;
 
-    function crearPoligonoDesdePuntos(clave, ptsIniciales, color) {
-      if (zonas[clave]) {
-        map.removeLayer(zonas[clave].poly);
-        zonas[clave].markers.forEach(m => map.removeLayer(m));
+    function alternarModoBrecha() {
+      const btn = document.getElementById('btnBrecha');
+      if (!dibujandoBrecha) {
+        dibujandoBrecha = true;
+        brechaActualPts = [];
+        if (brechaActualLinea) { map.removeLayer(brechaActualLinea); brechaActualLinea = null; }
+        btn.textContent = '✅ Terminar Brecha Actual';
+        btn.style.background = '#15803d';
+        document.getElementById('salida').value = '🛤️ MODO BRECHA ACTIVO:\nHaz clic siguiendo la brecha sobre la imagen satelital (desde la carretera hasta el final).\nCuando termines, presiona "✅ Terminar Brecha Actual".';
+      } else {
+        dibujandoBrecha = false;
+        btn.textContent = '🛤️ Dibujar Nueva Brecha';
+        btn.style.background = '#d97706';
+        if (brechaActualLinea) { map.removeLayer(brechaActualLinea); brechaActualLinea = null; }
+        if (brechaActualPts.length >= 2) {
+          const nom = prompt('Nombre de esta brecha (ej. Camino Cabañas Alta):', `Brecha ${brechasLista.length + 1}`) || `Brecha ${brechasLista.length + 1}`;
+          agregarBrechaAlMapa(nom, brechaActualPts);
+          document.getElementById('salida').value = `✅ Brecha "${nom}" agregada (${brechaActualPts.length} puntos). Presiona "💾 Guardar en Google Sheets" para conservarla.`;
+        }
+        brechaActualPts = [];
       }
+    }
+
+    function agregarBrechaAlMapa(nombre, ptsIniciales) {
       const pts = ptsIniciales.map(p => [Number(Number(p[0]).toFixed(6)), Number(Number(p[1]).toFixed(6))]);
-      const poly = L.polygon(pts, { color: color, fillOpacity: 0.15, weight: 3 }).addTo(map);
+      const poly = L.polyline(pts, { color: '#f97316', weight: 4, dashArray: '8, 6' }).addTo(map);
+      poly.bindTooltip(`🛤️ ${nombre}`);
       const markers = [];
 
-      function redibujarMarcadores() {
-        markers.forEach(m => map.removeLayer(m));
-        markers.length = 0;
-        pts.forEach((p, idx) => {
-          const m = L.circleMarker(p, { radius: 6, color: '#fff', fillColor: color, fillOpacity: 1, weight: 2 }).addTo(map);
-          let arrastrando = false;
-          m.on('mousedown', (ev) => { L.DomEvent.stopPropagation(ev); arrastrando = true; map.dragging.disable(); });
-          m.on('dblclick', (ev) => {
-            L.DomEvent.stopPropagation(ev);
-            if (pts.length > 3) { pts.splice(idx, 1); poly.setLatLngs(pts); redibujarMarcadores(); actualizarTexto(); }
-          });
-          map.on('mousemove', (e) => {
-            if (!arrastrando) return;
-            const nLat = Number(e.latlng.lat.toFixed(6));
-            const nLon = Number(e.latlng.lng.toFixed(6));
-            m.setLatLng([nLat, nLon]);
-            pts[idx] = [nLat, nLon];
-            poly.setLatLngs(pts);
-            actualizarTexto();
-          });
-          map.on('mouseup', () => { if (arrastrando) { arrastrando = false; map.dragging.enable(); } });
-          markers.push(m);
-        });
-      }
+      pts.forEach((pt, idx) => {
+        const mk = L.marker(pt, {
+          draggable: true,
+          icon: L.divIcon({
+            className: '',
+            html: '<div style="width:9px;height:9px;border-radius:50%;background:#f97316;border:2px solid #fff;"></div>',
+            iconSize: new L.Point(9, 9),
+            iconAnchor: new L.Point(4, 4)
+          })
+        }).addTo(map);
 
-      poly.on('click', (e) => {
-        L.DomEvent.stopPropagation(e);
-        if (e.originalEvent.shiftKey || document.getElementById('modoCotizarClic')?.checked) {
-          cotizarEnCoordenada(e.latlng.lat, e.latlng.lng);
-          return;
-        }
-        const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
-        let mejorIdx = 0, menorDist = Infinity;
-        for (let i = 0; i < pts.length; i++) {
-          const j = (i + 1) % pts.length;
-          const d = Math.hypot(pts[i][0] - nuevo[0], pts[i][1] - nuevo[1]) + Math.hypot(pts[j][0] - nuevo[0], pts[j][1] - nuevo[1]) - Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
-          if (d < menorDist) { menorDist = d; mejorIdx = j; }
-        }
-        pts.splice(mejorIdx, 0, nuevo);
-        poly.setLatLngs(pts);
-        redibujarMarcadores();
-        actualizarTexto();
+        mk.on('drag', (e) => {
+          const ll = e.target.getLatLng();
+          pts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+          poly.setLatLngs(pts);
+        });
+        markers.push(mk);
       });
 
-      redibujarMarcadores();
-      zonas[clave] = { pts, poly, markers };
+      brechasLista.push({ nombre, pts, poly, markers });
+    }
+
+    function borrarUltimaBrecha() {
+      const ultima = brechasLista.pop();
+      if (!ultima) {
+        alert('No hay brechas dibujadas para borrar.');
+        return;
+      }
+      map.removeLayer(ultima.poly);
+      ultima.markers.forEach(m => map.removeLayer(m));
+      document.getElementById('salida').value = `🗑️ Brecha "${ultima.nombre}" eliminada. Presiona "💾 Guardar en Google Sheets" para confirmar.`;
     }
 
     function crearPoligonoDesdePuntos(clave, pts, color) {
@@ -217,11 +227,11 @@
           mk.on('contextmenu', borrarVertice);
 
           markers.push(mk);
-
         });
       }
 
       poly.on('click', (e) => {
+        if (dibujandoBrecha) return;
         const cb = document.getElementById('modoCotizarClic');
         if (e.originalEvent.shiftKey || (cb && cb.checked)) return;
         L.DomEvent.stopPropagation(e);
@@ -248,6 +258,8 @@
       refrescarMarcadores();
       zonas[clave] = { poly, markers, pts: copiaPts };
       alternarModoClic();
+    }
+
     }
 
 
@@ -546,6 +558,13 @@
             } catch (e) {}
           }
         });
+        if (Array.isArray(r.BRECHAS)) {
+          brechasLista.forEach(b => { map.removeLayer(b.poly); b.markers.forEach(m => map.removeLayer(m)); });
+          brechasLista.length = 0;
+          r.BRECHAS.forEach(b => {
+            if (b.pts && b.pts.length >= 2) agregarBrechaAlMapa(b.nombre || 'Brecha', b.pts);
+          });
+        }
         if (cargoAlgoSheets) {
           actualizarTexto();
         } else if (salida) {
@@ -556,6 +575,7 @@
       }
     }
     cargarConfigDesdeSheets();
+
 
 
     async function guardarPoligonosEnSheets() {
@@ -570,7 +590,8 @@
         const payload = {
           POLIGONO_A: zonas.A.pts,
           POLIGONO_B: zonas.B.pts,
-          POLIGONO_C: zonas.C.pts
+          POLIGONO_C: zonas.C.pts,
+          BRECHAS: brechasLista.map(b => ({ nombre: b.nombre, pts: b.pts }))
         };
         const resp = await fetch(`${RENDER_URL}/api/guardar-poligonos`, {
           method: 'POST',
@@ -686,6 +707,13 @@
     }
 
     map.on('click', (e) => {
+      if (dibujandoBrecha) {
+        const pt = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+        brechaActualPts.push(pt);
+        if (brechaActualLinea) map.removeLayer(brechaActualLinea);
+        brechaActualLinea = L.polyline(brechaActualPts, { color: '#fb923c', weight: 4 }).addTo(map);
+        return;
+      }
       const cb = document.getElementById('modoCotizarClic');
       if (e.originalEvent.shiftKey || (cb && cb.checked)) {
         cotizarEnCoordenada(e.latlng.lat, e.latlng.lng);
@@ -693,13 +721,14 @@
     });
 
     function alternarModoClic() {
-      const activo = document.getElementById('modoCotizarClic').checked;
+      const activo = document.getElementById('modoCotizarClic').checked || dibujandoBrecha;
       ['A', 'B', 'C'].forEach(k => {
         if (zonas[k] && zonas[k].poly && zonas[k].poly._path) {
           zonas[k].poly._path.style.pointerEvents = activo ? 'none' : 'auto';
         }
       });
     }
+
 
     async function simularTarifasLocalidades() {
       capaINEGI.clearLayers();
