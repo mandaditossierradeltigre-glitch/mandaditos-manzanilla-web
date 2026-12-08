@@ -116,6 +116,24 @@ function agregarBrechaAlMapa(nombre, ptsIniciales) {
   }
 
   refrescarMarcadoresBrecha();
+
+  poly.on('click', (e) => {
+    if (dibujandoBrecha) return;
+    const cb = document.getElementById('modoCotizarClic');
+    if (e.originalEvent.shiftKey || (cb && cb.checked)) return;
+    L.DomEvent.stopPropagation(e);
+    const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+    let mejorIdx = 1, minDist = Infinity;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const d = Math.hypot(nuevo[0] - (a[0] + b[0]) / 2, nuevo[1] - (a[1] + b[1]) / 2);
+      if (d < minDist) { minDist = d; mejorIdx = i + 1; }
+    }
+    pts.splice(mejorIdx, 0, nuevo);
+    poly.setLatLngs(pts);
+    refrescarMarcadoresBrecha();
+  });
+
   brechasLista.push({ nombre, pts, poly, markers });
 }
 
