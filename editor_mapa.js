@@ -270,7 +270,7 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
   if (!coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
 
   let mejor = null;
-  let mejorDist = 0.40; // 400 m de captura en cualquier punto a lo largo de la brecha
+  let mejorDist = 0.60; // 600 m de radio para enganchar brechas o su prolongación final
 
   for (const br of brechasLista) {
     const pts = br.pts;
@@ -289,6 +289,10 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
     if (minSegDist <= mejorDist) {
       const subPts = pts.slice(0, segIdx + 1);
       subPts.push(puntoEnganche);
+      // Si el clic está unos metros más allá de la brecha, prolonga el tramo final hasta el clic
+      if (minSegDist > 0.02) {
+        subPts.push([latDest, lonDest]);
+      }
 
       if (subPts.length >= 2) {
         let kmB = 0;
@@ -301,8 +305,8 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
     }
   }
 
-  // 1. PRIORIDAD ABSOLUTA (Zona A, B, C o Fuera): si el destino está cerca de una brecha naranja,
-  // corta la ruta azul en el inicio de la brecha (nodo 0) y cobra toda la brecha a tarifa de terracería.
+  // Si engancha una brecha manual: corta la carretera azul en el inicio de la brecha
+  // y cobra toda la brecha (más su prolongación si la hay) a tarifa de brecha.
   if (mejor) {
     const inicioBrecha = mejor.coordsBrecha[0];
     let idxCorte = 0, minCorte = Infinity;
@@ -323,38 +327,22 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
     };
   }
 
-  // 2. Respaldo automático: si NO hay brecha manual, cualquier tramo fuera de Zona B pasa a tarifa de brecha
-  let idxSalidaB = -1;
-  for (let i = 0; i < coordsCalle.length; i++) {
-    const pt = coordsCalle[i];
-    const enA = zonas.A && puntoEnPoly(pt[0], pt[1], zonas.A.pts);
-    const enB = zonas.B && puntoEnPoly(pt[0], pt[1], zonas.B.pts);
-    if (!enA && !enB) {
-      idxSalidaB = Math.max(0, i - 1);
-      break;
-    }
-  }
-
-  if (idxSalidaB >= 0 && idxSalidaB < coordsCalle.length - 1) {
-    const calleTramo = coordsCalle.slice(0, idxSalidaB + 1);
-    const brechaAutoTramo = coordsCalle.slice(idxSalidaB);
-    let kmC = 0, kmB = 0;
-    for (let i = 0; i < calleTramo.length - 1; i++) {
-      kmC += distHaversineKm(calleTramo[i][0], calleTramo[i][1], calleTramo[i + 1][0], calleTramo[i + 1][1]);
-    }
-    for (let i = 0; i < brechaAutoTramo.length - 1; i++) {
-      kmB += distHaversineKm(brechaAutoTramo[i][0], brechaAutoTramo[i][1], brechaAutoTramo[i + 1][0], brechaAutoTramo[i + 1][1]);
-    }
+  // Si NO hay brecha manual cerca, pero el destino quedó lejos de donde terminó la carretera OSRM (> 80 m),
+  // cobra únicamente ese tramo final sin calle como terracería (sin alterar la carretera anterior).
+  const finCalle = coordsCalle[coordsCalle.length - 1];
+  const distColaKm = distHaversineKm(finCalle[0], finCalle[1], latDest, lonDest);
+  if (distColaKm > 0.08) {
     return {
-      kmCalle: Number(kmC.toFixed(2)),
-      kmBrecha: Number(kmB.toFixed(2)),
-      coordsCalle: calleTramo,
-      coordsBrecha: brechaAutoTramo
+      kmCalle,
+      kmBrecha: Number((distColaKm * 1.25).toFixed(2)),
+      coordsCalle,
+      coordsBrecha: [finCalle, [latDest, lonDest]]
     };
   }
 
   return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
 }
+
 
 async function cotizarPuntoReal(latDest, lonDest) {
   const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
