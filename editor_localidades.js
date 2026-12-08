@@ -1,15 +1,16 @@
 const capaINEGI = L.layerGroup().addTo(map);
 
 const LOCALIDADES_INEGI = [
-  ["La Manzanilla de la Paz", 20.005114, -103.155594, 2060],
-  ["Villa Morelos", 20.025833, -103.138611, 2110],
-  ["La Soledad", 19.991667, -103.133333, 2095],
-  ["El Sabino", 20.031944, -103.173611, 2140],
-  ["Agua Caliente", 19.976389, -103.158333, 2040],
-  ["Las Cuevas", 20.015556, -103.186111, 2120],
-  ["El Tepozán", 19.985278, -103.182500, 2080],
+  // --- LA MANZANILLA DE LA PAZ ---
+  ["La Manzanilla de la Paz (Centro)", 20.005114, -103.155594, 2060],
+  ["Villa Morelos", 20.014722, -103.116944, 2110],
+  ["La Soledad", 19.992222, -103.128889, 2095],
+  ["El Sabino", 20.032222, -103.173889, 2140],
+  ["Agua Caliente", 19.976667, -103.158611, 2040],
+  ["Las Cuevas", 20.015833, -103.186389, 2120],
+  ["El Tepozán", 19.985556, -103.182778, 2080],
   ["La Tuna", 20.045833, -103.152778, 2180],
-  ["Palo Verde", 19.963889, -103.131944, 2050],
+  ["Palo Verde", 19.964167, -103.132222, 2050],
   ["San José de la Paz", 20.038889, -103.119444, 2150],
   ["El Rodeo", 19.995833, -103.108333, 2130],
   ["La Cañada", 20.018056, -103.116667, 2105],
@@ -31,8 +32,17 @@ const LOCALIDADES_INEGI = [
   ["El Tejocote", 20.041667, -103.136111, 2170],
   ["La Ciénega", 19.979167, -103.169444, 2045],
   ["El Capulín", 20.025000, -103.180556, 2135],
-  ["Paso de Piedra", 19.990278, -103.120833, 2090]
+  ["Paso de Piedra", 19.990278, -103.120833, 2090],
+
+  // --- CONCEPCIÓN DE BUENOS AIRES (VECINAS / EXPANSIÓN) ---
+  ["Concepción de Buenos Aires (Centro)", 19.976389, -103.261111, 2110],
+  ["Rancho Viejo (Concepción)", 19.991667, -103.241667, 2130],
+  ["Paso de la Yerbabuena", 19.961111, -103.238889, 2085],
+  ["Toluquilla", 19.952778, -103.255556, 2070],
+  ["La Esperanza (Concepción)", 20.005556, -103.258333, 2160],
+  ["El Aguacate (Concepción)", 19.983333, -103.219444, 2100]
 ];
+
 
 function actualizarFactoresDesdeUI() {
   const b = document.getElementById('inBanderazo');
