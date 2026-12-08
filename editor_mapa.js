@@ -373,7 +373,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
   const distTotal = Number((kmCalle + kmBrecha).toFixed(2));
   const todasCoords = coordsCalle.concat(coordsBrecha);
 
-  const paso = Math.max(1, Math.floor(todasCoords.length / 28));
+  const paso = Math.max(1, Math.floor(todasCoords.length / 45));
   const muestra = todasCoords.filter((_, i) => i % paso === 0);
   if (todasCoords.length) muestra.push(todasCoords[todasCoords.length - 1]);
 
@@ -381,7 +381,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let fuenteAlt = 'Sin dato';
   try {
     const hostRender = 'mandaditos-sierra-bot' + '.' + 'onrender' + '.' + 'com';
-    const locs = muestra.slice(0, 30).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
+    const locs = muestra.slice(0, 45).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
     const rElev = await fetch(`https://${hostRender}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(10000) }).then(r => r.json());
     if (rElev.ok) {
       desMax = Number(rElev.desnivel_max || 0);
