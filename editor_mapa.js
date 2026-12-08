@@ -203,6 +203,18 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
         })
       }).addTo(map);
 
+      mk.on('drag', (e) => {
+        const ll = e.target.getLatLng();
+        copiaPts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+        poly.setLatLngs([copiaPts]);
+        actualizarTexto();
+      });
+
+      mk.on('dragend', (e) => {
+        const ll = e.target.getLatLng();
+        cotizarEnCoordenada(ll.lat, ll.lng);
+      });
+
       mk.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
         const ll = e.target.getLatLng();
@@ -213,7 +225,7 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
         if (e) L.DomEvent.stopPropagation(e);
         if (copiaPts.length > 3) {
           copiaPts.splice(idx, 1);
-          poly.setLatLngs(copiaPts);
+          poly.setLatLngs([copiaPts]);
           refrescarMarcadores();
           actualizarTexto();
         }
@@ -245,7 +257,7 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
       if (d < minDist) { minDist = d; mejorIdx = i + 1; }
     }
     copiaPts.splice(mejorIdx, 0, nuevo);
-    poly.setLatLngs(copiaPts);
+    poly.setLatLngs([copiaPts]);
     refrescarMarcadores();
     actualizarTexto();
   });
@@ -253,6 +265,7 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
   zonas[clave] = zonaObj;
   alternarModoClic();
 }
+
 
 
 function crearPoligonoEditable(clave, radioKm, color) {
