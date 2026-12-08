@@ -430,31 +430,37 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
 
 async function cotizarPuntoReal(latDest, lonDest) {
   const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
-  let kmCalle = 0;
-  let coordsCalle = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
+  let rutaHibrida = null;
 
   try {
     const hostOsrm = 'router' + '.' + 'project-osrm' + '.' + 'org';
-    const urlOsrm = `https://${hostOsrm}/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=full&geometries=geojson`;
+    const urlOsrm = `https://${hostOsrm}/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?alternatives=true&overview=full&geometries=geojson`;
     const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(5000) });
     const rOsrm = await resp.json();
-    const ruta = rOsrm.routes && rOsrm.routes[0];
-    if (ruta) {
-      kmCalle = Number((ruta.distance / 1000).toFixed(2));
-      coordsCalle = ruta.geometry.coordinates.map(c => [c[1], c[0]]);
+    const rutas = rOsrm.routes || [];
+
+    let menorCostoTrazo = Infinity;
+    for (const rt of rutas) {
+      const kmBase = Number((rt.distance / 1000).toFixed(2));
+      const coords = rt.geometry.coordinates.map(c => [c[1], c[0]]);
+      const evalRuta = conectarConBrechasJS(latDest, lonDest, kmBase, coords);
+      const costoTrazo = (evalRuta.kmCalle * COSTO_POR_KM) + (evalRuta.kmBrecha * COSTO_KM_BRECHA);
+      if (costoTrazo < menorCostoTrazo) {
+        menorCostoTrazo = costoTrazo;
+        rutaHibrida = evalRuta;
+      }
     }
   } catch (e) {}
 
-  if (!kmCalle) {
-    kmCalle = Number((distHaversineKm(CENTRO[0], CENTRO[1], latDest, lonDest) * 1.35).toFixed(2));
+  if (!rutaHibrida) {
+    const kmEst = Number((distHaversineKm(CENTRO[0], CENTRO[1], latDest, lonDest) * 1.35).toFixed(2));
+    rutaHibrida = conectarConBrechasJS(latDest, lonDest, kmEst, [[CENTRO[0], CENTRO[1]], [latDest, lonDest]]);
   }
 
-  const rutaHibrida = conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle);
   const kmPavimento = rutaHibrida.kmCalle;
   const kmTerraceria = rutaHibrida.kmBrecha;
   const distTotal = Number((kmPavimento + kmTerraceria).toFixed(2));
-  const todasCoords = rutaHibrida.rutaCompleta || coordsCalle;
-
+  const todasCoords = rutaHibrida.rutaCompleta || [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
   const paso = Math.max(1, Math.floor(todasCoords.length / 45));
   const muestra = todasCoords.filter((_, i) => i % paso === 0);
   if (todasCoords.length) muestra.push(todasCoords[todasCoords.length - 1]);
