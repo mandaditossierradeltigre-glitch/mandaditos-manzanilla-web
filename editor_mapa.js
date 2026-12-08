@@ -288,14 +288,7 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
     }
 
     if (minSegDist <= mejorDist) {
-      let idxEnt = 0, minEnt = Infinity;
-      pts.forEach((p, i) => {
-        const d = distHaversineKm(p[0], p[1], finCalle[0], finCalle[1]);
-        if (d < minEnt) { minEnt = d; idxEnt = i; }
-      });
-      if (idxEnt > segIdx) idxEnt = 0;
-
-      const subPts = pts.slice(idxEnt, segIdx + 1);
+      const subPts = pts.slice(0, segIdx + 1);
       subPts.push(puntoEnganche);
 
       if (subPts.length >= 2) {
