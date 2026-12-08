@@ -266,83 +266,93 @@ function distPuntoASegmentoKm(lat, lon, lat1, lon1, lat2, lon2) {
   return { dist: distHaversineKm(lat, lon, proyLat, proyLon), proy: [Number(proyLat.toFixed(6)), Number(proyLon.toFixed(6))] };
 }
 
-function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
-  if (!coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
-
-  let mejor = null;
-  let mejorDist = 0.60; // 600 m de radio para enganchar brechas o su prolongación final
-
-  for (const br of brechasLista) {
-    const pts = br.pts;
-    if (pts.length < 2) continue;
-
-    let minSegDist = Infinity, segIdx = 0, puntoEnganche = pts[pts.length - 1];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const res = distPuntoASegmentoKm(latDest, lonDest, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
-      if (res.dist < minSegDist) {
-        minSegDist = res.dist;
-        segIdx = i;
-        puntoEnganche = res.proy;
-      }
-    }
-
-    if (minSegDist <= mejorDist) {
-      const subPts = pts.slice(0, segIdx + 1);
-      subPts.push(puntoEnganche);
-      // Si el clic está unos metros más allá de la brecha, prolonga el tramo final hasta el clic
-      if (minSegDist > 0.02) {
-        subPts.push([latDest, lonDest]);
-      }
-
-      if (subPts.length >= 2) {
-        let kmB = 0;
-        for (let i = 0; i < subPts.length - 1; i++) {
-          kmB += distHaversineKm(subPts[i][0], subPts[i][1], subPts[i + 1][0], subPts[i + 1][1]);
-        }
-        mejorDist = minSegDist;
-        mejor = { kmBrecha: Number(kmB.toFixed(2)), coordsBrecha: subPts };
-      }
+function subdividirPolilineaJS(puntos, pasoKm = 0.035) {
+  if (puntos.length < 2) return puntos;
+  const res = [puntos[0]];
+  for (let i = 0; i < puntos.length - 1; i++) {
+    const p1 = puntos[i], p2 = puntos[i + 1];
+    const d = distHaversineKm(p1[0], p1[1], p2[0], p2[1]);
+    const n = Math.max(1, Math.ceil(d / pasoKm));
+    for (let s = 1; s <= n; s++) {
+      const t = s / n;
+      res.push([p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])]);
     }
   }
-
-  // Si engancha una brecha manual: corta la carretera azul en el inicio de la brecha
-  // y cobra toda la brecha (más su prolongación si la hay) a tarifa de brecha.
-  if (mejor) {
-    const inicioBrecha = mejor.coordsBrecha[0];
-    let idxCorte = 0, minCorte = Infinity;
-    coordsCalle.forEach((p, i) => {
-      const d = distHaversineKm(p[0], p[1], inicioBrecha[0], inicioBrecha[1]);
-      if (d < minCorte) { minCorte = d; idxCorte = i; }
-    });
-    const calleRecortada = coordsCalle.slice(0, idxCorte + 1);
-    let kmC = 0;
-    for (let i = 0; i < calleRecortada.length - 1; i++) {
-      kmC += distHaversineKm(calleRecortada[i][0], calleRecortada[i][1], calleRecortada[i + 1][0], calleRecortada[i + 1][1]);
-    }
-    return {
-      kmCalle: Number(kmC.toFixed(2)),
-      kmBrecha: mejor.kmBrecha,
-      coordsCalle: calleRecortada,
-      coordsBrecha: mejor.coordsBrecha
-    };
-  }
-
-  // Si NO hay brecha manual cerca, pero el destino quedó lejos de donde terminó la carretera OSRM (> 80 m),
-  // cobra únicamente ese tramo final sin calle como terracería (sin alterar la carretera anterior).
-  const finCalle = coordsCalle[coordsCalle.length - 1];
-  const distColaKm = distHaversineKm(finCalle[0], finCalle[1], latDest, lonDest);
-  if (distColaKm > 0.08) {
-    return {
-      kmCalle,
-      kmBrecha: Number((distColaKm * 1.25).toFixed(2)),
-      coordsCalle,
-      coordsBrecha: [finCalle, [latDest, lonDest]]
-    };
-  }
-
-  return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
+  return res;
 }
 
+function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
+  if (!coordsCalle.length) return { kmCalle, kmBrecha: 0, segmentosVisuales: [] };
+
+  const rutaCompleta = [...coordsCalle];
+  const finOsrm = rutaCompleta[rutaCompleta.length - 1];
+  const distCola = distHaversineKm(finOsrm[0], finOsrm[1], latDest, lonDest);
+
+  // Si la calle de OSM no llega hasta el pin (> 50 m), usa una brecha dibujada como puente si existe cerca
+  if (distCola > 0.05) {
+    let mejorPuente = null;
+    let mejorDist = 0.40;
+    for (const br of brechasLista) {
+      const pts = br.pts;
+      if (pts.length < 2) continue;
+      let minSegDist = Infinity, segIdx = 0, puntoEnganche = pts[pts.length - 1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const res = distPuntoASegmentoKm(latDest, lonDest, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+        if (res.dist < minSegDist) { minSegDist = res.dist; segIdx = i; puntoEnganche = res.proy; }
+      }
+      if (minSegDist <= mejorDist) {
+        let idxEnt = 0, minEnt = Infinity;
+        pts.forEach((p, i) => {
+          const d = distHaversineKm(p[0], p[1], finOsrm[0], finOsrm[1]);
+          if (d < minEnt) { minEnt = d; idxEnt = i; }
+        });
+        const paso = segIdx >= idxEnt ? 1 : -1;
+        const tramo = [];
+        for (let i = idxEnt; paso > 0 ? i <= segIdx : i >= segIdx; i += paso) tramo.push(pts[i]);
+        tramo.push(puntoEnganche);
+        if (minSegDist > 0.02) tramo.push([latDest, lonDest]);
+        mejorDist = minSegDist;
+        mejorPuente = tramo;
+      }
+    }
+    if (mejorPuente && mejorPuente.length >= 2) {
+      rutaCompleta.push(...mejorPuente);
+    } else {
+      rutaCompleta.push([latDest, lonDest]);
+    }
+  }
+
+  const puntosFinos = subdividirPolilineaJS(rutaCompleta, 0.035);
+  let kmPav = 0, kmTer = 0;
+  const segmentosVisuales = [];
+  let segActual = null;
+
+  for (let i = 0; i < puntosFinos.length - 1; i++) {
+    const p1 = puntosFinos[i], p2 = puntosFinos[i + 1];
+    const segKm = distHaversineKm(p1[0], p1[1], p2[0], p2[1]);
+    const midLat = (p1[0] + p2[0]) / 2;
+    const midLon = (p1[1] + p2[1]) / 2;
+    const enPav = (zonas.A && puntoEnPoly(midLat, midLon, zonas.A.pts)) || (zonas.B && puntoEnPoly(midLat, midLon, zonas.B.pts));
+    const tipo = enPav ? 'pav' : 'ter';
+
+    if (enPav) kmPav += segKm;
+    else kmTer += segKm;
+
+    if (!segActual || segActual.tipo !== tipo) {
+      segActual = { tipo, pts: [p1, p2] };
+      segmentosVisuales.push(segActual);
+    } else {
+      segActual.pts.push(p2);
+    }
+  }
+
+  return {
+    kmCalle: Number(kmPav.toFixed(2)),
+    kmBrecha: Number(kmTer.toFixed(2)),
+    rutaCompleta,
+    segmentosVisuales
+  };
+}
 
 async function cotizarPuntoReal(latDest, lonDest) {
   const kmMaxCarr = +document.getElementById('kmMaxCarr').value || 10.0;
@@ -366,12 +376,10 @@ async function cotizarPuntoReal(latDest, lonDest) {
   }
 
   const rutaHibrida = conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle);
-  kmCalle = rutaHibrida.kmCalle;
-  const kmBrecha = rutaHibrida.kmBrecha;
-  coordsCalle = rutaHibrida.coordsCalle;
-  const coordsBrecha = rutaHibrida.coordsBrecha;
-  const distTotal = Number((kmCalle + kmBrecha).toFixed(2));
-  const todasCoords = coordsCalle.concat(coordsBrecha);
+  const kmPavimento = rutaHibrida.kmCalle;
+  const kmTerraceria = rutaHibrida.kmBrecha;
+  const distTotal = Number((kmPavimento + kmTerraceria).toFixed(2));
+  const todasCoords = rutaHibrida.rutaCompleta || coordsCalle;
 
   const paso = Math.max(1, Math.floor(todasCoords.length / 45));
   const muestra = todasCoords.filter((_, i) => i % paso === 0);
@@ -393,71 +401,69 @@ async function cotizarPuntoReal(latDest, lonDest) {
   if (distTotal > kmMaxCarr) alertas.push(`Excede tope (${distTotal} > ${kmMaxCarr} km)`);
   if (desMax > DESNIVEL_MAX_ZONA_C) alertas.push(`Desnivel excedido (±${Math.round(desMax)} > ${DESNIVEL_MAX_ZONA_C} m)`);
 
-  const orden = { A: 1, B: 2, C: 3 };
-  let zonaFinal = 'A';
-  let fueraPoligono = false;
+  let fueraCobertura = false;
   for (const pt of muestra) {
-    let zp = 'FUERA';
-    if (zonas.A && puntoEnPoly(pt[0], pt[1], zonas.A.pts)) zp = 'A';
-    else if (zonas.B && puntoEnPoly(pt[0], pt[1], zonas.B.pts)) zp = 'B';
-    else if (zonas.C && puntoEnPoly(pt[0], pt[1], zonas.C.pts)) zp = 'C';
-    if (zp === 'FUERA') {
-      fueraPoligono = true;
-    } else if (orden[zp] > orden[zonaFinal]) {
-      zonaFinal = zp;
+    const enA = zonas.A && puntoEnPoly(pt[0], pt[1], zonas.A.pts);
+    const enB = zonas.B && puntoEnPoly(pt[0], pt[1], zonas.B.pts);
+    const enC = zonas.C && puntoEnPoly(pt[0], pt[1], zonas.C.pts);
+    if (!enA && !enB && !enC) {
+      fueraCobertura = true;
+      break;
     }
   }
-  if (fueraPoligono) alertas.push('Fuera de Zona C');
+  if (fueraCobertura) alertas.push('Fuera de Cobertura');
 
-  const costoCalle = kmCalle * COSTO_POR_KM;
-  const costoBrecha = kmBrecha * COSTO_KM_BRECHA;
+  const esUrbanoPrincipal = zonas.A && puntoEnPoly(latDest, lonDest, zonas.A.pts) && kmTerraceria === 0;
+  const etiquetaTipo = fueraCobertura ? 'EXPANSIÓN' : (esUrbanoPrincipal ? 'URBANO (Envío Gratis elegible)' : (kmTerraceria > 0 ? 'RURAL / TERRACERÍA' : 'CARRETERA PAVIMENTADA'));
+
+  const costoPav = kmPavimento * COSTO_POR_KM;
+  const costoTer = kmTerraceria * COSTO_KM_BRECHA;
   const costoAlt = desMax * COSTO_METRO_DESNIVEL;
-  const costo = Math.max(TARIFA_MINIMA_GLOBAL, Math.round(TARIFA_BANDERAZO + costoCalle + costoBrecha + costoAlt));
-  const desglose = `$${TARIFA_BANDERAZO} base + $${costoCalle.toFixed(1)} calle (${kmCalle} km)` +
-    (kmBrecha > 0 ? ` + $${costoBrecha.toFixed(1)} brecha (${kmBrecha} km)` : '') +
+  const costo = Math.max(TARIFA_MINIMA_GLOBAL, Math.round(TARIFA_BANDERAZO + costoPav + costoTer + costoAlt));
+  const desglose = `$${TARIFA_BANDERAZO} base + $${costoPav.toFixed(1)} pav (${kmPavimento} km)` +
+    (kmTerraceria > 0 ? ` + $${costoTer.toFixed(1)} terr (${kmTerraceria} km)` : '') +
     ` + $${costoAlt.toFixed(1)} alt`;
 
   return {
     ok: alertas.length === 0,
     motivo: alertas.join(' | '),
-    zona: fueraPoligono ? 'EXPANSIÓN (Fuera C)' : zonaFinal,
+    zona: etiquetaTipo,
     costo,
     desglose,
     distTotal,
-    kmCalle,
-    kmBrecha,
+    kmCalle: kmPavimento,
+    kmBrecha: kmTerraceria,
     desMax: Math.round(desMax),
     fuenteAlt,
-    coordsCalle,
-    coordsBrecha
+    segmentosVisuales: rutaHibrida.segmentosVisuales || []
   };
 }
-
 
 async function cotizarEnCoordenada(lat, lon) {
   capaRutaSim.clearLayers();
   lat = Number(lat.toFixed(6));
   lon = Number(lon.toFixed(6));
-  const pop = L.popup().setLatLng([lat, lon]).setContent('⏳ Calculando ruta, brechas y elevación...').openOn(map);
+  const pop = L.popup().setLatLng([lat, lon]).setContent('⏳ Calculando pavimento, terracería y elevación...').openOn(map);
   const res = await cotizarPuntoReal(lat, lon);
 
-  if (res.coordsCalle && res.coordsCalle.length) {
-    L.polyline(res.coordsCalle, { color: '#38bdf8', weight: 4 }).addTo(capaRutaSim);
-  }
-  if (res.coordsBrecha && res.coordsBrecha.length) {
-    L.polyline(res.coordsBrecha, { color: '#f97316', weight: 5, dashArray: '6, 6' }).addTo(capaRutaSim);
+  for (const seg of res.segmentosVisuales) {
+    if (seg.tipo === 'pav') {
+      L.polyline(seg.pts, { color: '#38bdf8', weight: 4 }).addTo(capaRutaSim);
+    } else {
+      L.polyline(seg.pts, { color: '#f97316', weight: 5, dashArray: '6, 6' }).addTo(capaRutaSim);
+    }
   }
 
   if (!res.ok) {
     pop.setContent(
-      `🟠 <b>Proyección Fuera de Cobertura — $${res.costo} MXN</b><br>` +
+      `🟠 <b>${res.zona} — $${res.costo} MXN</b><br>` +
       `<span style="color:#b91c1c;">⚠️ ${res.motivo}</span><br>` +
       `Ruta: <b>${res.distTotal} km</b> | Desnivel: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br>` +
       `<small>${res.desglose}</small>`
     );
   } else {
     pop.setContent(
-      `✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>` +
+      `✅ <b>${res.zona} — $${res.costo} MXN</b><br>` +
       `Ruta: <b>${res.distTotal} km</b> | Desnivel: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br>` +
       `<small>${res.desglose}</small>`
     );
