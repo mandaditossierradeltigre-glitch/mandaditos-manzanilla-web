@@ -144,35 +144,43 @@ async function simularTarifasLocalidades() {
   capaINEGI.clearLayers();
   capaRutaSim.clearLayers();
   const salida = document.getElementById('salida');
-  const dentro = LOCALIDADES_INEGI.filter(item => zonas.C && puntoEnPoly(item[1], item[2], zonas.C.pts));
+  const todas = LOCALIDADES_INEGI;
 
-  if (!dentro.length) {
-    salida.value = '⚠️ No hay localidades dentro del límite de cobertura o aún no cargan los polígonos.';
+  if (!todas.length) {
+    salida.value = '⚠️ No hay localidades cargadas.';
     return;
   }
 
-  salida.value = `⏳ Cotizando ${dentro.length} localidades dentro de cobertura (pavimento + terracería + altura)...`;
+  salida.value = `⏳ Cotizando las ${todas.length} localidades INEGI (tarda ~20 seg para no saturar el servidor)...`;
   const lineas = [];
+  const bounds = [];
 
-  for (const item of dentro) {
+  for (let idx = 0; idx < todas.length; idx++) {
+    const item = todas[idx];
     const nom = item[0], lat = item[1], lon = item[2];
-    await new Promise(r => setTimeout(r, 250));
+    bounds.push([lat, lon]);
+    if (idx % 10 === 0) {
+      salida.value = `⏳ Cotizando ${idx + 1} de ${todas.length} localidades...`;
+    }
+    await new Promise(r => setTimeout(r, 220));
     const res = await cotizarPuntoReal(lat, lon);
-    const color = !res.ok ? '#6b7280' : (res.kmBrecha > 0 ? '#dc2626' : '#16a34a');
-    const etiqueta = res.ok ? `$${res.costo}` : '⛔ Fuera';
+    const color = !res.ok ? '#f97316' : (res.kmBrecha > 0 ? '#dc2626' : '#16a34a');
+    const etiqueta = res.ok ? `$${res.costo}` : `$${res.costo} (Exp)`;
 
-    L.circleMarker([lat, lon], { radius: 8, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
-      .bindTooltip(`${nom}: ${etiqueta}`, { permanent: true, direction: 'top', className: 'etiq-tarifa' })
+    L.circleMarker([lat, lon], { radius: 7, color: '#fff', fillColor: color, fillOpacity: 0.95, weight: 2 })
+      .bindTooltip(`${nom}: ${etiqueta}`, { permanent: false, direction: 'top', className: 'etiq-tarifa' })
       .bindPopup(res.ok
         ? `<b>${nom}</b><br>Tarifa: <b>$${res.costo} MXN</b> (${res.zona})<br>Ruta: ${res.distTotal} km | Desnivel: ±${res.desMax} m<br><small>${res.desglose}</small>`
-        : `<b>${nom}</b><br>⛔ ${res.motivo} (${res.distTotal || '?'} km)`)
+        : `<b>${nom}</b><br>🟠 Proyección: <b>$${res.costo} MXN</b><br>⚠️ ${res.motivo}<br>Ruta: ${res.distTotal} km | Desnivel: ±${res.desMax} m<br><small>${res.desglose}</small>`)
       .addTo(capaINEGI);
 
     lineas.push(res.ok
-      ? `• ${nom}: $${res.costo} | ${res.zona} | ${res.distTotal} km | ±${res.desMax} m (${res.desglose})`
-      : `• ${nom}: ⛔ ${res.motivo} (${res.distTotal || '?'} km)`);
+      ? `✅ ${nom}: $${res.costo} | ${res.zona} | ${res.distTotal} km | ±${res.desMax} m`
+      : `🟠 ${nom}: $${res.costo} [Fuera: ${res.motivo}] | ${res.distTotal} km | ±${res.desMax} m`);
   }
 
-  salida.value = `📊 SIMULACIÓN DE TARIFAS (${dentro.length} localidades):\n\n` + lineas.join('\n');
+  if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+  salida.value = `📊 SIMULACIÓN COMPLETA (${todas.length} localidades INEGI):\n\n` + lineas.join('\n');
 }
+
 
