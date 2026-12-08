@@ -351,8 +351,8 @@ async function cotizarPuntoReal(latDest, lonDest) {
 
   try {
     const hostOsrm = 'router' + '.' + 'project-osrm' + '.' + 'org';
-    const urlOsrm = `https://${hostOsrm}/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
-    const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
+    const urlOsrm = `https://${hostOsrm}/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=full&geometries=geojson`;
+    const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(5000) });
     const rOsrm = await resp.json();
     const ruta = rOsrm.routes && rOsrm.routes[0];
     if (ruta) {
@@ -373,21 +373,21 @@ async function cotizarPuntoReal(latDest, lonDest) {
   const distTotal = Number((kmCalle + kmBrecha).toFixed(2));
   const todasCoords = coordsCalle.concat(coordsBrecha);
 
-  const paso = Math.max(1, Math.floor(todasCoords.length / 25));
+  const paso = Math.max(1, Math.floor(todasCoords.length / 28));
   const muestra = todasCoords.filter((_, i) => i % paso === 0);
+  if (todasCoords.length) muestra.push(todasCoords[todasCoords.length - 1]);
 
   let desMax = 0;
   let fuenteAlt = 'Sin dato';
   try {
     const hostRender = 'mandaditos-sierra-bot' + '.' + 'onrender' + '.' + 'com';
-    const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
+    const locs = muestra.slice(0, 30).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
     const rElev = await fetch(`https://${hostRender}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(10000) }).then(r => r.json());
     if (rElev.ok) {
       desMax = Number(rElev.desnivel_max || 0);
       fuenteAlt = 'Render/SRTM';
     }
   } catch (e) {}
-
 
   const alertas = [];
   if (distTotal > kmMaxCarr) alertas.push(`Excede tope (${distTotal} > ${kmMaxCarr} km)`);
@@ -432,6 +432,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
     coordsBrecha
   };
 }
+
 
 async function cotizarEnCoordenada(lat, lon) {
   capaRutaSim.clearLayers();
