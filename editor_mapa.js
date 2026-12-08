@@ -50,6 +50,19 @@ let dibujandoBrecha = false;
 let brechaActualPts = [];
 let brechaActualLinea = null;
 
+let elementoSeleccionado = null;
+
+function seleccionarElementoEditable(obj) {
+  if (elementoSeleccionado && elementoSeleccionado !== obj) {
+    elementoSeleccionado.markers.forEach(m => map.removeLayer(m));
+    elementoSeleccionado.markers.length = 0;
+  }
+  elementoSeleccionado = obj;
+  if (obj && typeof obj.mostrarMarcadores === 'function') {
+    obj.mostrarMarcadores();
+  }
+}
+
 function alternarModoBrecha() {
   const btn = document.getElementById('btnBrecha');
   if (!dibujandoBrecha) {
@@ -115,13 +128,17 @@ function agregarBrechaAlMapa(nombre, ptsIniciales) {
     });
   }
 
-  refrescarMarcadoresBrecha();
+  const brechaObj = { nombre, pts, poly, markers, mostrarMarcadores: refrescarMarcadoresBrecha };
 
   poly.on('click', (e) => {
     if (dibujandoBrecha) return;
     const cb = document.getElementById('modoCotizarClic');
     if (e.originalEvent.shiftKey || (cb && cb.checked)) return;
     L.DomEvent.stopPropagation(e);
+    if (elementoSeleccionado !== brechaObj) {
+      seleccionarElementoEditable(brechaObj);
+      return;
+    }
     const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
     let mejorIdx = 1, minDist = Infinity;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -134,8 +151,9 @@ function agregarBrechaAlMapa(nombre, ptsIniciales) {
     refrescarMarcadoresBrecha();
   });
 
-  brechasLista.push({ nombre, pts, poly, markers });
+  brechasLista.push(brechaObj);
 }
+
 
 function borrarUltimaBrecha() {
   const ultima = brechasLista.pop();
@@ -194,11 +212,17 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
     });
   }
 
+  const zonaObj = { poly, markers, pts: copiaPts, mostrarMarcadores: refrescarMarcadores };
+
   poly.on('click', (e) => {
     if (dibujandoBrecha) return;
     const cb = document.getElementById('modoCotizarClic');
     if (e.originalEvent.shiftKey || (cb && cb.checked)) return;
     L.DomEvent.stopPropagation(e);
+    if (elementoSeleccionado !== zonaObj) {
+      seleccionarElementoEditable(zonaObj);
+      return;
+    }
     const nuevo = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
     let mejorIdx = 0, minDist = Infinity;
     for (let i = 0; i < copiaPts.length; i++) {
@@ -213,10 +237,10 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
     actualizarTexto();
   });
 
-  refrescarMarcadores();
-  zonas[clave] = { poly, markers, pts: copiaPts };
+  zonas[clave] = zonaObj;
   alternarModoClic();
 }
+
 
 function crearPoligonoEditable(clave, radioKm, color) {
   const pts = [];
@@ -510,9 +534,11 @@ map.on('click', (e) => {
 
 function alternarModoClic() {
   const activo = document.getElementById('modoCotizarClic').checked || dibujandoBrecha;
+  if (activo) seleccionarElementoEditable(null);
   ['A', 'B', 'C'].forEach(k => {
     if (zonas[k] && zonas[k].poly && zonas[k].poly._path) {
       zonas[k].poly._path.style.pointerEvents = activo ? 'none' : 'auto';
     }
   });
 }
+
