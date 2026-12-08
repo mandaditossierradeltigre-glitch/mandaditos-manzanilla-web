@@ -8,7 +8,6 @@ async function cargarConfigDesdeSheets() {
     if (!r || !r.ok) return;
 
     if (r.KM_LIMITE_ZONA_A !== undefined) document.getElementById('kmA').value = r.KM_LIMITE_ZONA_A;
-    if (r.KM_LIMITE_ZONA_B !== undefined) document.getElementById('kmB').value = r.KM_LIMITE_ZONA_B;
     if (r.KM_LIMITE_ZONA_C !== undefined) document.getElementById('kmC').value = r.KM_LIMITE_ZONA_C;
     if (r.KM_MAX_CARRETERA !== undefined) document.getElementById('kmMaxCarr').value = r.KM_MAX_CARRETERA;
 
