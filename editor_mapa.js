@@ -267,11 +267,10 @@ function distPuntoASegmentoKm(lat, lon, lat1, lon1, lat2, lon2) {
 }
 
 function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
-  if (!brechasLista.length || !coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
-  const finCalle = coordsCalle[coordsCalle.length - 1];
+  if (!coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
 
   let mejor = null;
-  let mejorDist = 0.30; // 300 m alrededor de cualquier tramo de la brecha
+  let mejorDist = 0.40; // 400 m de captura en cualquier punto a lo largo de la brecha
 
   for (const br of brechasLista) {
     const pts = br.pts;
@@ -302,6 +301,8 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
     }
   }
 
+  // 1. PRIORIDAD ABSOLUTA (Zona A, B, C o Fuera): si el destino está cerca de una brecha naranja,
+  // corta la ruta azul en el inicio de la brecha (nodo 0) y cobra toda la brecha a tarifa de terracería.
   if (mejor) {
     const inicioBrecha = mejor.coordsBrecha[0];
     let idxCorte = 0, minCorte = Infinity;
@@ -309,16 +310,47 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
       const d = distHaversineKm(p[0], p[1], inicioBrecha[0], inicioBrecha[1]);
       if (d < minCorte) { minCorte = d; idxCorte = i; }
     });
-    const calleRecortada = idxCorte > 0 ? coordsCalle.slice(0, idxCorte + 1) : coordsCalle;
-    let kmC = kmCalle;
-    if (calleRecortada.length >= 2) {
-      kmC = 0;
-      for (let i = 0; i < calleRecortada.length - 1; i++) {
-        kmC += distHaversineKm(calleRecortada[i][0], calleRecortada[i][1], calleRecortada[i + 1][0], calleRecortada[i + 1][1]);
-      }
-      kmC = Number(kmC.toFixed(2));
+    const calleRecortada = coordsCalle.slice(0, idxCorte + 1);
+    let kmC = 0;
+    for (let i = 0; i < calleRecortada.length - 1; i++) {
+      kmC += distHaversineKm(calleRecortada[i][0], calleRecortada[i][1], calleRecortada[i + 1][0], calleRecortada[i + 1][1]);
     }
-    return { kmCalle: kmC, kmBrecha: mejor.kmBrecha, coordsCalle: calleRecortada, coordsBrecha: mejor.coordsBrecha };
+    return {
+      kmCalle: Number(kmC.toFixed(2)),
+      kmBrecha: mejor.kmBrecha,
+      coordsCalle: calleRecortada,
+      coordsBrecha: mejor.coordsBrecha
+    };
+  }
+
+  // 2. Respaldo automático: si NO hay brecha manual, cualquier tramo fuera de Zona B pasa a tarifa de brecha
+  let idxSalidaB = -1;
+  for (let i = 0; i < coordsCalle.length; i++) {
+    const pt = coordsCalle[i];
+    const enA = zonas.A && puntoEnPoly(pt[0], pt[1], zonas.A.pts);
+    const enB = zonas.B && puntoEnPoly(pt[0], pt[1], zonas.B.pts);
+    if (!enA && !enB) {
+      idxSalidaB = Math.max(0, i - 1);
+      break;
+    }
+  }
+
+  if (idxSalidaB >= 0 && idxSalidaB < coordsCalle.length - 1) {
+    const calleTramo = coordsCalle.slice(0, idxSalidaB + 1);
+    const brechaAutoTramo = coordsCalle.slice(idxSalidaB);
+    let kmC = 0, kmB = 0;
+    for (let i = 0; i < calleTramo.length - 1; i++) {
+      kmC += distHaversineKm(calleTramo[i][0], calleTramo[i][1], calleTramo[i + 1][0], calleTramo[i + 1][1]);
+    }
+    for (let i = 0; i < brechaAutoTramo.length - 1; i++) {
+      kmB += distHaversineKm(brechaAutoTramo[i][0], brechaAutoTramo[i][1], brechaAutoTramo[i + 1][0], brechaAutoTramo[i + 1][1]);
+    }
+    return {
+      kmCalle: Number(kmC.toFixed(2)),
+      kmBrecha: Number(kmB.toFixed(2)),
+      coordsCalle: calleTramo,
+      coordsBrecha: brechaAutoTramo
+    };
   }
 
   return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
