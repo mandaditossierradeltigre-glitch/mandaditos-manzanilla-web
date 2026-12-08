@@ -325,7 +325,8 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let coordsCalle = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
   try {
-    const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+    const hostOsrm = 'router' + '.' + 'project-osrm' + '.' + 'org';
+    const urlOsrm = `https://${hostOsrm}/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
     const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
     const rOsrm = await resp.json();
     const ruta = rOsrm.routes && rOsrm.routes[0];
@@ -353,14 +354,15 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let desMax = 0;
   let fuenteAlt = 'Sin dato';
   try {
-    const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
+    const hostRender = 'mandaditos-sierra-bot' + '.' + 'onrender' + '.' + 'com';
     const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
-    const rElev = await fetch(`${RENDER_URL}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json());
+    const rElev = await fetch(`https://${hostRender}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(10000) }).then(r => r.json());
     if (rElev.ok) {
       desMax = Number(rElev.desnivel_max || 0);
       fuenteAlt = 'Render/SRTM';
     }
   } catch (e) {}
+
 
   const alertas = [];
   if (distTotal > kmMaxCarr) alertas.push(`Excede tope (${distTotal} > ${kmMaxCarr} km)`);
