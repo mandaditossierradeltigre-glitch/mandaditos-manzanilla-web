@@ -189,11 +189,10 @@ function crearPoligonoDesdePuntos(clave, pts, color) {
         })
       }).addTo(map);
 
-      mk.on('drag', (e) => {
+      mk.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
         const ll = e.target.getLatLng();
-        copiaPts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
-        poly.setLatLngs(copiaPts);
-        actualizarTexto();
+        cotizarEnCoordenada(ll.lat, ll.lng);
       });
 
       const borrarVertice = (e) => {
