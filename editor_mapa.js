@@ -240,11 +240,8 @@ function distHaversineKm(lat1, lon1, lat2, lon2) {
 }
 
 function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
-  if (!brechasLista.length || !coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsBrecha: [] };
+  if (!brechasLista.length || !coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
   const finCalle = coordsCalle[coordsCalle.length - 1];
-  if (distHaversineKm(finCalle[0], finCalle[1], latDest, lonDest) < 0.06) {
-    return { kmCalle, kmBrecha: 0, coordsBrecha: [] };
-  }
 
   let mejor = null;
   let mejorDist = 0.25;
@@ -263,6 +260,7 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
         const d = distHaversineKm(p[0], p[1], finCalle[0], finCalle[1]);
         if (d < minEnt) { minEnt = d; idxEnt = i; }
       });
+      if (idxDest > 0 && idxEnt === idxDest) idxEnt = 0;
 
       const paso = idxDest >= idxEnt ? 1 : -1;
       const subPts = [];
@@ -276,11 +274,31 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
           kmB += distHaversineKm(subPts[i][0], subPts[i][1], subPts[i + 1][0], subPts[i + 1][1]);
         }
         mejorDist = minDest;
-        mejor = { kmCalle, kmBrecha: Number(kmB.toFixed(2)), coordsBrecha: subPts };
+        mejor = { kmBrecha: Number(kmB.toFixed(2)), coordsBrecha: subPts };
       }
     }
   }
-  return mejor || { kmCalle, kmBrecha: 0, coordsBrecha: [] };
+
+  if (mejor) {
+    const inicioBrecha = mejor.coordsBrecha[0];
+    let idxCorte = 0, minCorte = Infinity;
+    coordsCalle.forEach((p, i) => {
+      const d = distHaversineKm(p[0], p[1], inicioBrecha[0], inicioBrecha[1]);
+      if (d < minCorte) { minCorte = d; idxCorte = i; }
+    });
+    const calleRecortada = idxCorte > 0 ? coordsCalle.slice(0, idxCorte + 1) : coordsCalle;
+    let kmC = kmCalle;
+    if (calleRecortada.length >= 2) {
+      kmC = 0;
+      for (let i = 0; i < calleRecortada.length - 1; i++) {
+        kmC += distHaversineKm(calleRecortada[i][0], calleRecortada[i][1], calleRecortada[i + 1][0], calleRecortada[i + 1][1]);
+      }
+      kmC = Number(kmC.toFixed(2));
+    }
+    return { kmCalle: kmC, kmBrecha: mejor.kmBrecha, coordsCalle: calleRecortada, coordsBrecha: mejor.coordsBrecha };
+  }
+
+  return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
 }
 
 async function cotizarPuntoReal(latDest, lonDest) {
@@ -305,6 +323,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
 
   const rutaHibrida = conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle);
   const kmBrecha = rutaHibrida.kmBrecha;
+  coordsCalle = rutaHibrida.coordsCalle;
   const coordsBrecha = rutaHibrida.coordsBrecha;
   const distTotal = Number((kmCalle + kmBrecha).toFixed(2));
   const todasCoords = coordsCalle.concat(coordsBrecha);
