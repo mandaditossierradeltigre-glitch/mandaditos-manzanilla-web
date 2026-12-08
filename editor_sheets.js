@@ -31,7 +31,7 @@ async function cargarConfigDesdeSheets() {
 
     const coloresZonas = { C: '#ef4444', B: '#f59e0b', A: '#22c55e' };
     let cargoAlgoSheets = false;
-    ['C', 'B', 'A'].forEach((k) => {
+    ['C', 'A'].forEach((k) => {
       const raw = r[`POLIGONO_${k}`];
       if (raw) {
         try {
