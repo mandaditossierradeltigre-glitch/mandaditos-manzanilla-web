@@ -109,22 +109,36 @@ function agregarBrechaAlMapa(nombre, ptsIniciales) {
 
       mk.on('drag', (e) => {
         const ll = e.target.getLatLng();
-        pts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
-        poly.setLatLngs(pts);
+        copiaPts[idx] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+        poly.setLatLngs(copiaPts);
+        actualizarTexto();
       });
 
-      const borrarPuntoBrecha = (e) => {
+      mk.on('dragend', (e) => {
+        const ll = e.target.getLatLng();
+        cotizarEnCoordenada(ll.lat, ll.lng);
+      });
+
+      mk.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        const ll = e.target.getLatLng();
+        cotizarEnCoordenada(ll.lat, ll.lng);
+      });
+
+      const borrarVertice = (e) => {
         if (e) L.DomEvent.stopPropagation(e);
-        if (pts.length > 2) {
-          pts.splice(idx, 1);
-          poly.setLatLngs(pts);
-          refrescarMarcadoresBrecha();
+        if (copiaPts.length > 3) {
+          copiaPts.splice(idx, 1);
+          poly.setLatLngs(copiaPts);
+          refrescarMarcadores();
+          actualizarTexto();
         }
       };
 
-      mk.on('dblclick', borrarPuntoBrecha);
-      mk.on('contextmenu', borrarPuntoBrecha);
+      mk.on('dblclick', borrarVertice);
+      mk.on('contextmenu', borrarVertice);
       markers.push(mk);
+
     });
   }
 
