@@ -63,7 +63,7 @@ async function cargarConfigDesdeSheets() {
 }
 
 async function guardarPoligonosEnSheets() {
-  if (!zonas.A || !zonas.B || !zonas.C) {
+  if (!zonas.A || !zonas.C) {
     alert('⚠️ Primero genera o carga las 3 zonas (A, B y C).');
     return;
   }
@@ -73,8 +73,9 @@ async function guardarPoligonosEnSheets() {
   try {
     const payload = {
       POLIGONO_A: zonas.A.pts,
-      POLIGONO_B: zonas.B.pts,
+      POLIGONO_B: zonas.B ? zonas.B.pts : [],
       POLIGONO_C: zonas.C.pts,
+
       BRECHAS: brechasLista.map(b => ({ nombre: b.nombre, pts: b.pts }))
     };
     const resp = await fetch(`${RENDER_URL_CFG}/api/guardar-poligonos`, {
