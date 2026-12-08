@@ -257,41 +257,53 @@ function distHaversineKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function distPuntoASegmentoKm(lat, lon, lat1, lon1, lat2, lon2) {
+  const dx = lon2 - lon1, dy = lat2 - lat1;
+  let t = (dx === 0 && dy === 0) ? 0 : ((lon - lon1) * dx + (lat - lat1) * dy) / (dx * dx + dy * dy);
+  t = Math.max(0, Math.min(1, t));
+  const proyLat = lat1 + t * dy;
+  const proyLon = lon1 + t * dx;
+  return { dist: distHaversineKm(lat, lon, proyLat, proyLon), proy: [Number(proyLat.toFixed(6)), Number(proyLon.toFixed(6))] };
+}
+
 function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
   if (!brechasLista.length || !coordsCalle.length) return { kmCalle, kmBrecha: 0, coordsCalle, coordsBrecha: [] };
   const finCalle = coordsCalle[coordsCalle.length - 1];
 
   let mejor = null;
-  let mejorDist = 0.25;
+  let mejorDist = 0.30; // 300 m alrededor de cualquier tramo de la brecha
 
   for (const br of brechasLista) {
     const pts = br.pts;
-    let idxDest = 0, minDest = Infinity;
-    pts.forEach((p, i) => {
-      const d = distHaversineKm(p[0], p[1], latDest, lonDest);
-      if (d < minDest) { minDest = d; idxDest = i; }
-    });
+    if (pts.length < 2) continue;
 
-    if (minDest <= mejorDist) {
+    let minSegDist = Infinity, segIdx = 0, puntoEnganche = pts[pts.length - 1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const res = distPuntoASegmentoKm(latDest, lonDest, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+      if (res.dist < minSegDist) {
+        minSegDist = res.dist;
+        segIdx = i;
+        puntoEnganche = res.proy;
+      }
+    }
+
+    if (minSegDist <= mejorDist) {
       let idxEnt = 0, minEnt = Infinity;
       pts.forEach((p, i) => {
         const d = distHaversineKm(p[0], p[1], finCalle[0], finCalle[1]);
         if (d < minEnt) { minEnt = d; idxEnt = i; }
       });
-      if (idxDest > 0 && idxEnt === idxDest) idxEnt = 0;
+      if (idxEnt > segIdx) idxEnt = 0;
 
-      const paso = idxDest >= idxEnt ? 1 : -1;
-      const subPts = [];
-      for (let i = idxEnt; paso > 0 ? i <= idxDest : i >= idxDest; i += paso) {
-        subPts.push(pts[i]);
-      }
+      const subPts = pts.slice(idxEnt, segIdx + 1);
+      subPts.push(puntoEnganche);
 
       if (subPts.length >= 2) {
         let kmB = 0;
         for (let i = 0; i < subPts.length - 1; i++) {
           kmB += distHaversineKm(subPts[i][0], subPts[i][1], subPts[i + 1][0], subPts[i + 1][1]);
         }
-        mejorDist = minDest;
+        mejorDist = minSegDist;
         mejor = { kmBrecha: Number(kmB.toFixed(2)), coordsBrecha: subPts };
       }
     }
