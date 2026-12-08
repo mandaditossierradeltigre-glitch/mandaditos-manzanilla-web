@@ -230,11 +230,35 @@ function crearPoligonoEditable(clave, radioKm, color) {
   crearPoligonoDesdePuntos(clave, pts, color);
 }
 
+let zonaBVisible = false;
+
 function generarBases() {
   crearPoligonoEditable('C', parseFloat(document.getElementById('kmC').value), '#ef4444');
-  crearPoligonoEditable('B', parseFloat(document.getElementById('kmB').value), '#f59e0b');
   crearPoligonoEditable('A', parseFloat(document.getElementById('kmA').value), '#22c55e');
+  if (zonaBVisible) {
+    crearPoligonoEditable('B', 4.8, '#f59e0b');
+  } else if (zonas.B) {
+    map.removeLayer(zonas.B.poly);
+    zonas.B.markers.forEach(m => map.removeLayer(m));
+    zonas.B = null;
+  }
   actualizarTexto();
+}
+
+function alternarZonaB() {
+  zonaBVisible = !zonaBVisible;
+  const btn = document.getElementById('btnToggleB');
+  if (zonaBVisible) {
+    crearPoligonoEditable('B', 4.8, '#f59e0b');
+    if (btn) btn.textContent = '🟡 Ocultar Zona B Circular';
+  } else {
+    if (zonas.B) {
+      map.removeLayer(zonas.B.poly);
+      zonas.B.markers.forEach(m => map.removeLayer(m));
+      zonas.B = null;
+    }
+    if (btn) btn.textContent = '🟡 Mostrar Zona B Circular (Opcional)';
+  }
 }
 
 function puntoEnPoly(lat, lon, poly) {
@@ -332,7 +356,7 @@ function conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle) {
     const segKm = distHaversineKm(p1[0], p1[1], p2[0], p2[1]);
     const midLat = (p1[0] + p2[0]) / 2;
     const midLon = (p1[1] + p2[1]) / 2;
-    const enPav = (zonas.A && puntoEnPoly(midLat, midLon, zonas.A.pts)) || (zonas.B && puntoEnPoly(midLat, midLon, zonas.B.pts));
+    const enPav = zonas.A && puntoEnPoly(midLat, midLon, zonas.A.pts);
     const tipo = enPav ? 'pav' : 'ter';
 
     if (enPav) kmPav += segKm;
