@@ -307,7 +307,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let coordsCalle = [[CENTRO[0], CENTRO[1]], [latDest, lonDest]];
 
   try {
-    const urlOsrm = `https://router.project-osrm.org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
+    const urlOsrm = `https://router(punto)project-osrm(punto)org/route/v1/driving/${CENTRO[1]},${CENTRO[0]};${lonDest},${latDest}?overview=simplified&geometries=geojson`;
     const resp = await fetch(urlOsrm, { signal: AbortSignal.timeout(4000) });
     const rOsrm = await resp.json();
     const ruta = rOsrm.routes && rOsrm.routes[0];
@@ -322,15 +322,12 @@ async function cotizarPuntoReal(latDest, lonDest) {
   }
 
   const rutaHibrida = conectarConBrechasJS(latDest, lonDest, kmCalle, coordsCalle);
+  kmCalle = rutaHibrida.kmCalle;
   const kmBrecha = rutaHibrida.kmBrecha;
   coordsCalle = rutaHibrida.coordsCalle;
   const coordsBrecha = rutaHibrida.coordsBrecha;
   const distTotal = Number((kmCalle + kmBrecha).toFixed(2));
   const todasCoords = coordsCalle.concat(coordsBrecha);
-
-  if (distTotal > kmMaxCarr) {
-    return { ok: false, motivo: `Excede tope (${distTotal} km > ${kmMaxCarr} km)`, distTotal, coordsCalle, coordsBrecha };
-  }
 
   const paso = Math.max(1, Math.floor(todasCoords.length / 25));
   const muestra = todasCoords.filter((_, i) => i % paso === 0);
@@ -338,7 +335,7 @@ async function cotizarPuntoReal(latDest, lonDest) {
   let desMax = 0;
   let fuenteAlt = 'Sin dato';
   try {
-    const RENDER_URL = 'https://mandaditos-sierra-bot.onrender.com';
+    const RENDER_URL = 'https://mandaditos-sierra-bot(punto)onrender(punto)com';
     const locs = muestra.slice(0, 25).map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join('|');
     const rElev = await fetch(`${RENDER_URL}/api/elevacion?locs=${encodeURIComponent(locs)}`, { signal: AbortSignal.timeout(6000) }).then(r => r.json());
     if (rElev.ok) {
@@ -347,20 +344,25 @@ async function cotizarPuntoReal(latDest, lonDest) {
     }
   } catch (e) {}
 
-  if (desMax > DESNIVEL_MAX_ZONA_C) {
-    return { ok: false, motivo: `Desnivel excedido (±${Math.round(desMax)} m > ${DESNIVEL_MAX_ZONA_C} m)`, distTotal, coordsCalle, coordsBrecha };
-  }
+  const alertas = [];
+  if (distTotal > kmMaxCarr) alertas.push(`Excede tope (${distTotal} > ${kmMaxCarr} km)`);
+  if (desMax > DESNIVEL_MAX_ZONA_C) alertas.push(`Desnivel excedido (±${Math.round(desMax)} > ${DESNIVEL_MAX_ZONA_C} m)`);
 
   const orden = { A: 1, B: 2, C: 3 };
   let zonaFinal = 'A';
+  let fueraPoligono = false;
   for (const pt of muestra) {
     let zp = 'FUERA';
     if (zonas.A && puntoEnPoly(pt[0], pt[1], zonas.A.pts)) zp = 'A';
     else if (zonas.B && puntoEnPoly(pt[0], pt[1], zonas.B.pts)) zp = 'B';
     else if (zonas.C && puntoEnPoly(pt[0], pt[1], zonas.C.pts)) zp = 'C';
-    if (zp === 'FUERA') return { ok: false, motivo: 'Ruta cruza fuera de Zona C', distTotal, coordsCalle, coordsBrecha };
-    if (orden[zp] > orden[zonaFinal]) zonaFinal = zp;
+    if (zp === 'FUERA') {
+      fueraPoligono = true;
+    } else if (orden[zp] > orden[zonaFinal]) {
+      zonaFinal = zp;
+    }
   }
+  if (fueraPoligono) alertas.push('Fuera de Zona C');
 
   const costoCalle = kmCalle * COSTO_POR_KM;
   const costoBrecha = kmBrecha * COSTO_KM_BRECHA;
@@ -370,7 +372,20 @@ async function cotizarPuntoReal(latDest, lonDest) {
     (kmBrecha > 0 ? ` + $${costoBrecha.toFixed(1)} brecha (${kmBrecha} km)` : '') +
     ` + $${costoAlt.toFixed(1)} alt`;
 
-  return { ok: true, zona: zonaFinal, costo, desglose, distTotal, kmCalle, kmBrecha, desMax: Math.round(desMax), fuenteAlt, coordsCalle, coordsBrecha };
+  return {
+    ok: alertas.length === 0,
+    motivo: alertas.join(' | '),
+    zona: fueraPoligono ? 'EXPANSIÓN (Fuera C)' : zonaFinal,
+    costo,
+    desglose,
+    distTotal,
+    kmCalle,
+    kmBrecha,
+    desMax: Math.round(desMax),
+    fuenteAlt,
+    coordsCalle,
+    coordsBrecha
+  };
 }
 
 async function cotizarEnCoordenada(lat, lon) {
@@ -388,9 +403,18 @@ async function cotizarEnCoordenada(lat, lon) {
   }
 
   if (!res.ok) {
-    pop.setContent(`⛔ <b>Fuera de Cobertura</b><br>${res.motivo}<br>Distancia: ${res.distTotal || '?'} km`);
+    pop.setContent(
+      `🟠 <b>Proyección Fuera de Cobertura — $${res.costo} MXN</b><br>` +
+      `<span style="color:#b91c1c;">⚠️ ${res.motivo}</span><br>` +
+      `Ruta: <b>${res.distTotal} km</b> | Desnivel: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br>` +
+      `<small>${res.desglose}</small>`
+    );
   } else {
-    pop.setContent(`✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>Ruta: <b>${res.distTotal} km</b> | Desnivel: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br><small>${res.desglose}</small>`);
+    pop.setContent(
+      `✅ <b>Zona ${res.zona} — $${res.costo} MXN</b><br>` +
+      `Ruta: <b>${res.distTotal} km</b> | Desnivel: <b>±${res.desMax} m</b> (${res.fuenteAlt})<br>` +
+      `<small>${res.desglose}</small>`
+    );
   }
 }
 
