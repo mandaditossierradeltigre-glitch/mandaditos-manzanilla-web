@@ -9,7 +9,6 @@ let COSTO_METRO_DESNIVEL = 0.50;
 let TARIFA_MINIMA_GLOBAL = 30;
 let TARIFA_MAX_COBERTURA = 100.0;
 
-
 const map = L.map('map').setView(CENTRO, 14);
 const marcadorCentro = L.marker(CENTRO).addTo(map).bindPopup(`⛪ Centro: ${CENTRO[0]}, ${CENTRO[1]}`).openPopup();
 const capaRutaSim = L.layerGroup().addTo(map);
@@ -652,14 +651,13 @@ async function alternarRedBrechasZonaC() {
       const nom = v.nombre || '';
       const esBrechaOSM = /^(track|path|service|footway|bridleway):/.test(nom);
       L.polyline(coords, {
-        color: esBrechaOSM ? '#d97706' : '#0284c7',
+        color: esBrechaOSM ? '#ff00cc' : '#00e5ff',
         weight: esBrechaOSM ? 3.5 : 2.5,
-        opacity: 0.9,
+        opacity: 0.95,
         dashArray: esBrechaOSM ? '6, 5' : null
       }).bindTooltip(`🗺️ ${nom}`).addTo(capaRedBrechasOSM);
       contVias++;
     });
-
 
     brechasLista.forEach(br => br.poly.bringToFront());
     redBrechasVisible = true;
