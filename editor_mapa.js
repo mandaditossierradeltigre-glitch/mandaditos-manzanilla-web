@@ -625,85 +625,56 @@ async function alternarRedBrechasZonaC() {
     if (p[1] > maxLon) maxLon = p[1];
   });
 
-  if (salida) salida.value = '⏳ Consultando red de brechas y caminos rurales de OpenStreetMap dentro de Zona C...';
+  const bbox = `${minLat.toFixed(4)},${minLon.toFixed(4)},${maxLat.toFixed(4)},${maxLon.toFixed(4)}`;
+  if (salida) salida.value = '⏳ Cargando red de brechas y caminos rurales desde Google Sheets / Render...';
   if (btn) btn.textContent = '⏳ Cargando red vial...';
 
-  const queryOverpass = `[out:json][timeout:12];way["highway"~"track|path|unclassified|service|residential"](${minLat.toFixed(4)},${minLon.toFixed(4)},${maxLat.toFixed(4)},${maxLon.toFixed(4)});out geom;`;
-  const servidores = [
-    'https://' + 'overpass' + '.' + 'kumi' + '.' + 'systems/api/interpreter',
-    'https://' + 'overpass-api' + '.' + 'de/api/interpreter'
-  ];
+  try {
+    const hostRender = 'mandaditos-sierra-bot' + '.' + 'onrender' + '.' + 'com';
+    const resp = await fetch(`https://${hostRender}/api/red-vial?bbox=${encodeURIComponent(bbox)}`, {
+      signal: AbortSignal.timeout(30000)
+    }).then(r => r.json());
 
-  let data = null;
-  let ultimoErr = '';
-
-  for (const urlSrv of servidores) {
-    try {
-      const resp = await fetch(urlSrv, {
-        method: 'POST',
-        body: 'data=' + encodeURIComponent(queryOverpass),
-        signal: AbortSignal.timeout(14000)
-      });
-      if (!resp.ok) {
-        ultimoErr = `HTTP ${resp.status}`;
-        continue;
-      }
-      const texto = await resp.text();
-      if (!texto.trim().startsWith('{')) {
-        ultimoErr = 'Servidor saturado (respuesta HTML)';
-        continue;
-      }
-      data = JSON.parse(texto);
-      if (data && Array.isArray(data.elements)) break;
-    } catch (e) {
-      ultimoErr = e.message;
+    if (!resp || !resp.ok || !Array.isArray(resp.vias)) {
+      if (btn) btn.textContent = '🕸️ Ver Todas las Brechas en Zona C';
+      if (salida) salida.value = `⚠️ ${resp && resp.error ? resp.error : 'No se pudo obtener la red vial'}.`;
+      return;
     }
-  }
 
-  if (!data || !Array.isArray(data.elements)) {
-    if (btn) btn.textContent = '🕸️ Ver Todas las Brechas en Zona C';
-    if (salida) salida.value = `⚠️ Los servidores gratuitos de OpenStreetMap están saturados ahorita (${ultimoErr}). Intenta de nuevo en unos minutos.`;
-    return;
-  }
+    capaRedBrechasOSM.clearLayers();
+    let contVias = 0;
 
-  capaRedBrechasOSM.clearLayers();
-  let contVias = 0;
+    resp.vias.forEach(v => {
+      const coords = v.pts;
+      if (!Array.isArray(coords) || coords.length < 2) return;
+      if (!coords.some(pt => puntoEnPoly(pt[0], pt[1], zonas.C.pts))) return;
 
-  data.elements.forEach(el => {
-    if (el.type === 'way' && Array.isArray(el.geometry)) {
-      const coords = el.geometry.map(g => [g.lat, g.lon]);
-      if (coords.length < 2) return;
-
-      const tocaZonaC = coords.some(pt => puntoEnPoly(pt[0], pt[1], zonas.C.pts));
-      if (!tocaZonaC) return;
-
-      const hw = (el.tags && el.tags.highway) || '';
-      const esBrechaOSM = (hw === 'track' || hw === 'path' || (el.tags && el.tags.surface && el.tags.surface !== 'paved' && el.tags.surface !== 'asphalt'));
-      const colorVia = esBrechaOSM ? '#fde047' : '#38bdf8';
-      const nombreVia = (el.tags && el.tags.name) || (esBrechaOSM ? 'Brecha / Camino rural (OSM)' : `Calle (${hw})`);
-
+      const nom = v.nombre || '';
+      const esBrechaOSM = nom.startsWith('track:') || nom.startsWith('path:');
       L.polyline(coords, {
-        color: colorVia,
+        color: esBrechaOSM ? '#fde047' : '#38bdf8',
         weight: esBrechaOSM ? 3 : 2,
         opacity: 0.85,
         dashArray: esBrechaOSM ? '5, 5' : null
-      }).bindTooltip(`🗺️ ${nombreVia}`).addTo(capaRedBrechasOSM);
+      }).bindTooltip(`🗺️ ${nom}`).addTo(capaRedBrechasOSM);
       contVias++;
+    });
+
+    brechasLista.forEach(br => br.poly.bringToFront());
+    redBrechasVisible = true;
+    if (btn) btn.textContent = '🙈 Ocultar Red de Brechas en Zona C';
+    if (salida) {
+      salida.value =
+        `🕸️ RED DE CAMINOS EN ZONA C (${resp.fuente}):\n` +
+        `• Caminos/brechas cargados: ${contVias}\n` +
+        `• Brechas manuales trazadas por ti: ${brechasLista.length}\n\n` +
+        `🎨 Colores:\n` +
+        `  - 🟡 Amarillo punteado: Brechas/terracería preexistentes\n` +
+        `  - 🔵 Azul delgado: Calles/carreteras preexistentes\n` +
+        `  - 🟠 Naranja grueso: Tus brechas manuales`;
     }
-  });
-
-  brechasLista.forEach(br => br.poly.bringToFront());
-
-  redBrechasVisible = true;
-  if (btn) btn.textContent = '🙈 Ocultar Red de Brechas en Zona C';
-  if (salida) {
-    salida.value =
-      `🕸️ RED DE CAMINOS EN ZONA C:\n` +
-      `• Caminos/brechas preexistentes en OSM: ${contVias}\n` +
-      `• Brechas manuales trazadas por ti: ${brechasLista.length}\n\n` +
-      `🎨 Código de colores:\n` +
-      `  - 🟡 Amarillo punteado: Brechas/terracería registradas en OSM\n` +
-      `  - 🔵 Azul delgado: Calles/carreteras registradas en OSM\n` +
-      `  - 🟠 Naranja grueso: Tus brechas manuales trazadas sobre satélite`;
+  } catch (e) {
+    if (btn) btn.textContent = '🕸️ Ver Todas las Brechas en Zona C';
+    if (salida) salida.value = '⚠️ Error de conexión con Render: ' + e.message;
   }
 }
