@@ -650,15 +650,16 @@ async function alternarRedBrechasZonaC() {
       if (!coords.some(pt => puntoEnPoly(pt[0], pt[1], zonas.C.pts))) return;
 
       const nom = v.nombre || '';
-      const esBrechaOSM = nom.startsWith('track:') || nom.startsWith('path:');
+      const esBrechaOSM = /^(track|path|service|footway|bridleway):/.test(nom);
       L.polyline(coords, {
-        color: esBrechaOSM ? '#fde047' : '#38bdf8',
-        weight: esBrechaOSM ? 3 : 2,
-        opacity: 0.85,
-        dashArray: esBrechaOSM ? '5, 5' : null
+        color: esBrechaOSM ? '#d97706' : '#0284c7',
+        weight: esBrechaOSM ? 3.5 : 2.5,
+        opacity: 0.9,
+        dashArray: esBrechaOSM ? '6, 5' : null
       }).bindTooltip(`🗺️ ${nom}`).addTo(capaRedBrechasOSM);
       contVias++;
     });
+
 
     brechasLista.forEach(br => br.poly.bringToFront());
     redBrechasVisible = true;
