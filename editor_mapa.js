@@ -597,4 +597,97 @@ function alternarModoClic() {
     }
   });
 }
+const capaRedBrechasOSM = L.layerGroup().addTo(map);
+let redBrechasVisible = false;
+
+async function alternarRedBrechasZonaC() {
+  const btn = document.getElementById('btnVerRedBrechas');
+  const salida = document.getElementById('salida');
+
+  if (redBrechasVisible) {
+    capaRedBrechasOSM.clearLayers();
+    redBrechasVisible = false;
+    if (btn) btn.textContent = '🕸️ Ver Todas las Brechas en Zona C';
+    if (salida) salida.value = '🕸️ Vista de red de caminos rurales oculta.';
+    return;
+  }
+
+  if (!zonas.C || !zonas.C.pts || zonas.C.pts.length < 3) {
+    alert('⚠️ Primero carga o genera el Polígono Rojo (Zona C).');
+    return;
+  }
+
+  // Calcular cuadro envolvente (bounding box) del Polígono Rojo (Zona C)
+  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+  zonas.C.pts.forEach(p => {
+    if (p[0] < minLat) minLat = p[0];
+    if (p[0] > maxLat) maxLat = p[0];
+    if (p[1] < minLon) minLon = p[1];
+    if (p[1] > maxLon) maxLon = p[1];
+  });
+
+  if (salida) salida.value = '⏳ Consultando red de brechas y caminos rurales de OpenStreetMap dentro de Zona C...';
+  if (btn) btn.textContent = '⏳ Cargando red vial...';
+
+  try {
+    const queryOverpass = `[out:json][timeout:15];(way["highway"~"track|path|unclassified|service|residential"](${minLat},${minLon},${maxLat},${maxLon}););out body;>;out skel qt;`;
+    const hostOverpass = 'overpass-api' + '.' + 'de';
+    const resp = await fetch(`https://${hostOverpass}/api/interpreter`, {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(queryOverpass),
+      signal: AbortSignal.timeout(18000)
+    });
+    const data = await resp.json();
+    const nodos = {};
+    (data.elements || []).forEach(el => {
+      if (el.type === 'node') nodos[el.id] = [el.lat, el.lon];
+    });
+
+    capaRedBrechasOSM.clearLayers();
+    let contVias = 0;
+
+    (data.elements || []).forEach(el => {
+      if (el.type === 'way' && Array.isArray(el.nodes)) {
+        const coords = el.nodes.map(nid => nodos[nid]).filter(Boolean);
+        if (coords.length < 2) return;
+
+        // Filtrar solo caminos que tengan al menos un punto dentro de Zona C
+        const tocaZonaC = coords.some(pt => puntoEnPoly(pt[0], pt[1], zonas.C.pts));
+        if (!tocaZonaC) return;
+
+        const hw = (el.tags && el.tags.highway) || '';
+        const esBrechaOSM = (hw === 'track' || hw === 'path' || (el.tags && el.tags.surface && el.tags.surface !== 'paved' && el.tags.surface !== 'asphalt'));
+        const colorVia = esBrechaOSM ? '#fde047' : '#38bdf8';
+        const nombreVia = (el.tags && el.tags.name) || (esBrechaOSM ? 'Brecha / Camino rural (OSM)' : `Calle (${hw})`);
+
+        L.polyline(coords, {
+          color: colorVia,
+          weight: esBrechaOSM ? 3 : 2,
+          opacity: 0.85,
+          dashArray: esBrechaOSM ? '5, 5' : null
+        }).bindTooltip(`🗺️ ${nombreVia}`).addTo(capaRedBrechasOSM);
+        contVias++;
+      }
+    });
+
+    // Asegurar que tus brechas manuales queden resaltadas encima
+    brechasLista.forEach(br => br.poly.bringToFront());
+
+    redBrechasVisible = true;
+    if (btn) btn.textContent = '🙈 Ocultar Red de Brechas en Zona C';
+    if (salida) {
+      salida.value =
+        `🕸️ RED DE CAMINOS EN ZONA C:\n` +
+        `• Caminos/brechas preexistentes en OSM: ${contVias}\n` +
+        `• Brechas manuales trazadas por ti: ${brechasLista.length}\n\n` +
+        `🎨 Código de colores:\n` +
+        `  - 🟡 Amarillo punteado: Brechas/terracería registradas en OSM\n` +
+        `  - 🔵 Azul delgado: Calles/carreteras registradas en OSM\n` +
+        `  - 🟠 Naranja grueso: Tus brechas manuales trazadas sobre satélite`;
+    }
+  } catch (e) {
+    if (btn) btn.textContent = '🕸️ Ver Todas las Brechas en Zona C';
+    if (salida) salida.value = '⚠️ No se pudo consultar Overpass OSM en este momento: ' + e.message;
+  }
+}
 
