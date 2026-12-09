@@ -182,5 +182,9 @@ async function simularTarifasLocalidades() {
   if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
   salida.value = `📊 SIMULACIÓN COMPLETA (${todas.length} localidades INEGI):\n\n` + lineas.join('\n');
 }
+  const csc = document.getElementById('inCostoSinCamino');
+  const tt = document.getElementById('inTopeTarifa');
+  if (csc) COSTO_KM_SIN_CAMINO = Number(csc.value);
+  if (tt) TARIFA_MAX_COBERTURA = Number(tt.value);
 
 
