@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ubicación del Local | Mandaditos Manzanilla</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg(punto)com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100dvh; }
@@ -37,7 +37,7 @@
     <a id="btnVolverWA" class="btn btn-wa" href="https://wa.me">💬 Volver al chat de WhatsApp</a>
   </div>
 
-  <script src="https://unpkg.com"></script>
+  <script src="https://unpkg(punto)com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
     const nombre = params.get('nombre') || 'Comercio Afiliado';
