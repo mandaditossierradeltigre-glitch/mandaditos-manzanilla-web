@@ -48,7 +48,7 @@
     document.title = `${nombre} | Mandaditos Manzanilla`;
     document.getElementById('tituloLocal').textContent = nombre;
     document.getElementById('catLocal').textContent = cat;
-    document.getElementById('btnGoogleMaps').href = `https://google.com{lat},${lon}`;
+    document.getElementById('btnGoogleMaps').href = `https://www(punto)google(punto)com/maps/dir/?api=1&destination=${lat},${lon}`;
 
     const map = L.map('map').setView([lat, lon], 17);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
