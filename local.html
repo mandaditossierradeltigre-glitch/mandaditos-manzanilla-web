@@ -42,14 +42,16 @@
     const params = new URLSearchParams(window.location.search);
     const nombre = params.get('n') || params.get('nombre') || 'Comercio Afiliado';
     const cat = params.get('c') || params.get('cat') || 'Negocio Local';
+    const cal = params.get('cal') || '';
     const dir = params.get('d') || '';
     const gps = (params.get('g') || '').split(',');
     const lat = parseFloat(gps[0] || params.get('lat')) || 20.005114;
     const lon = parseFloat(gps[1] || params.get('lon')) || -103.155594;
 
+
     document.title = `${nombre} | Mandaditos Manzanilla`;
     document.getElementById('tituloLocal').textContent = nombre;
-    document.getElementById('catLocal').textContent = cat;
+    document.getElementById('catLocal').textContent = cal ? `${cat} · ⭐ ${cal}` : cat;
     if (dir) document.getElementById('dirLocal').textContent = `📍 ${dir}`;
 
     const map = L.map('map').setView([lat, lon], 17);
