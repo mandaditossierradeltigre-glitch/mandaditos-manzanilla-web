@@ -53,6 +53,7 @@
     document.title = `${nombre} | Mandaditos Manzanilla`;
     document.getElementById('tituloLocal').textContent = nombre;
     document.getElementById('catLocal').textContent = cal ? `${cat} · ⭐ ${cal}` : cat;
+
     if (dir) document.getElementById('dirLocal').textContent = `📍 ${dir}`;
 
     const map = L.map('map').setView([lat, lon], 17);
